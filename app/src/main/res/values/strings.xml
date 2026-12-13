@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">MotoLog</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_service">Servis</string>
+    <string name="nav_fuel">BBM</string>
+    <string name="nav_settings">Pengaturan</string>
+    <string name="cd_app_logo">Logo MotoLog</string>
+    <string name="cd_add_vehicle">Tambah Kendaraan</string>
+    <string name="cd_add_service">Catat Servis</string>
+    <string name="cd_add_fuel">Catat BBM</string>
+</resources>

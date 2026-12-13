@@ -1,0 +1,6 @@
+{
+  "name": "MotoLog",
+  "description": "Aplikasi pencatat servis kendaraan dan pembelian BBM dengan database SQL lokal, grafik pengeluaran bulanan, preset editable, auto-backup lokal, kustomisasi tema penuh, dan auto-update GitHub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

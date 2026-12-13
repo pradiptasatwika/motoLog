@@ -1,0 +1,515 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
+import com.example.data.local.FuelPresetEntity
+import com.example.data.local.ServicePresetEntity
+import com.example.ui.components.FloatingModalPortal
+import com.example.ui.components.FloatingModalSurface
+import com.example.ui.theme.AccentColorSwatches
+import com.example.ui.theme.LocalMotoPalette
+import com.example.ui.theme.parseHexColorOrNull
+import com.example.ui.util.Formatters
+
+@Composable
+fun ServicePresetsManagerDialog(
+  presets: List<ServicePresetEntity>,
+  onSavePreset: (ServicePresetEntity) -> Unit,
+  onDeletePreset: (ServicePresetEntity) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val palette = LocalMotoPalette.current
+  var editingPreset by remember { mutableStateOf<ServicePresetEntity?>(null) }
+  var showEditor by remember { mutableStateOf(false) }
+
+  ImeSafeFullDialog(
+    title = "Preset Kategori Servis",
+    onDismiss = onDismiss,
+    bottomActions = { closeThen ->
+      OutlinedButton(
+        onClick = { closeThen(onDismiss) },
+        modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Tutup")
+      }
+      Spacer(modifier = Modifier.width(10.dp))
+      Button(
+        onClick = {
+          editingPreset = null
+          showEditor = true
+        },
+        colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.onPrimary),
+        modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
+      ) {
+        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text("Preset Baru")
+      }
+    },
+  ) {
+    Text(
+      text = "Sesuaikan kategori perawatan beserta interval km dan hari default.",
+      style = MaterialTheme.typography.bodySmall,
+      color = palette.textMuted,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      presets.forEach { preset ->
+        Surface(
+          shape = RoundedCornerShape(14.dp),
+          color = palette.surfaceVariant,
+          border = BorderStroke(1.dp, palette.border),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column(modifier = Modifier.weight(1f)) {
+              Text(preset.name, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary)
+              Text(
+                text = "${preset.targetType} • ${Formatters.km(preset.intervalKm)} / ${preset.intervalDays} hari",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.textMuted,
+              )
+            }
+            Row {
+              IconButton(
+                onClick = {
+                  editingPreset = preset
+                  showEditor = true
+                },
+                modifier = Modifier.minimumInteractiveComponentSize(),
+              ) {
+                Icon(Icons.Rounded.Edit, contentDescription = "Edit Preset", tint = palette.primary, modifier = Modifier.size(18.dp))
+              }
+              IconButton(
+                onClick = { onDeletePreset(preset) },
+                modifier = Modifier.minimumInteractiveComponentSize(),
+              ) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus Preset", tint = palette.dangerColor, modifier = Modifier.size(18.dp))
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (showEditor) {
+    ServicePresetEditorDialog(
+      initial = editingPreset,
+      onDismiss = { showEditor = false },
+      onSave = {
+        onSavePreset(it)
+        showEditor = false
+      },
+    )
+  }
+}
+
+@Composable
+private fun ServicePresetEditorDialog(
+  initial: ServicePresetEntity?,
+  onDismiss: () -> Unit,
+  onSave: (ServicePresetEntity) -> Unit,
+) {
+  val palette = LocalMotoPalette.current
+  var name by remember { mutableStateOf(initial?.name ?: "") }
+  var targetType by remember { mutableStateOf(initial?.targetType ?: "ALL") }
+  var intervalKmText by remember { mutableStateOf((initial?.intervalKm ?: 3000).toString()) }
+  var intervalDaysText by remember { mutableStateOf((initial?.intervalDays ?: 90).toString()) }
+
+  ImeSafeFullDialog(
+    title = if (initial == null) "Tambah Preset Servis" else "Ubah Preset Servis",
+    onDismiss = onDismiss,
+    bottomActions = { closeThen ->
+      OutlinedButton(
+        onClick = { closeThen(onDismiss) },
+        modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Batal")
+      }
+      Spacer(modifier = Modifier.width(10.dp))
+      Button(
+        onClick = {
+          if (name.isNotBlank()) {
+            closeThen {
+              onSave(
+                ServicePresetEntity(
+                  id = initial?.id ?: 0L,
+                  name = name.trim(),
+                  targetType = targetType,
+                  intervalKm = (intervalKmText.toIntOrNull() ?: 3000).coerceAtLeast(100),
+                  intervalDays = (intervalDaysText.toIntOrNull() ?: 90).coerceAtLeast(7),
+                  iconKey = initial?.iconKey ?: "wrench",
+                  isCustom = true,
+                )
+              )
+            }
+          }
+        },
+        modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Simpan Preset")
+      }
+    },
+  ) {
+    OutlinedTextField(
+      value = name,
+      onValueChange = { name = it },
+      label = { Text("Nama Kategori Servis *") },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    Text("Berlaku Untuk", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      listOf("ALL" to "Semua", "MOTOR" to "Motor", "MOBIL" to "Mobil").forEach { (key, label) ->
+        FilterChip(selected = targetType == key, onClick = { targetType = key }, label = { Text(label) })
+      }
+    }
+    Spacer(modifier = Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+      OutlinedTextField(
+        value = intervalKmText,
+        onValueChange = { intervalKmText = it.filter(Char::isDigit) },
+        label = { Text("Interval km") },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+        modifier = Modifier.weight(1f),
+      )
+      OutlinedTextField(
+        value = intervalDaysText,
+        onValueChange = { intervalDaysText = it.filter(Char::isDigit) },
+        label = { Text("Interval Hari") },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+        modifier = Modifier.weight(1f),
+      )
+    }
+  }
+}
+
+@Composable
+fun FuelPresetsManagerDialog(
+  presets: List<FuelPresetEntity>,
+  onSavePreset: (FuelPresetEntity) -> Unit,
+  onDeletePreset: (FuelPresetEntity) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val palette = LocalMotoPalette.current
+  var editingPreset by remember { mutableStateOf<FuelPresetEntity?>(null) }
+  var showEditor by remember { mutableStateOf(false) }
+
+  ImeSafeFullDialog(
+    title = "Preset Jenis BBM",
+    onDismiss = onDismiss,
+    bottomActions = { closeThen ->
+      OutlinedButton(
+        onClick = { closeThen(onDismiss) },
+        modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Tutup")
+      }
+      Spacer(modifier = Modifier.width(10.dp))
+      Button(
+        onClick = {
+          editingPreset = null
+          showEditor = true
+        },
+        colors = ButtonDefaults.buttonColors(containerColor = palette.fuelAccent, contentColor = palette.onSecondary),
+        modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
+      ) {
+        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text("BBM Baru")
+      }
+    },
+  ) {
+    Text(
+      text = "Kelola jenis BBM dan harga default per liter.",
+      style = MaterialTheme.typography.bodySmall,
+      color = palette.textMuted,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      presets.forEach { preset ->
+        val badgeColor = parseHexColorOrNull(preset.badgeColorHex) ?: palette.fuelAccent
+        Surface(
+          shape = RoundedCornerShape(14.dp),
+          color = palette.surfaceVariant,
+          border = BorderStroke(1.dp, palette.border),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+              Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(badgeColor))
+              Spacer(modifier = Modifier.width(10.dp))
+              Column {
+                Text(preset.name, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary)
+                Text(
+                  text = "${preset.targetType} • ${Formatters.rupiah(preset.defaultPricePerLiter)}/L",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = palette.textMuted,
+                )
+              }
+            }
+            Row {
+              IconButton(
+                onClick = {
+                  editingPreset = preset
+                  showEditor = true
+                },
+                modifier = Modifier.minimumInteractiveComponentSize(),
+              ) {
+                Icon(Icons.Rounded.Edit, contentDescription = "Edit BBM", tint = palette.fuelAccent, modifier = Modifier.size(18.dp))
+              }
+              IconButton(
+                onClick = { onDeletePreset(preset) },
+                modifier = Modifier.minimumInteractiveComponentSize(),
+              ) {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus BBM", tint = palette.dangerColor, modifier = Modifier.size(18.dp))
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (showEditor) {
+    FuelPresetEditorDialog(
+      initial = editingPreset,
+      onDismiss = { showEditor = false },
+      onSave = {
+        onSavePreset(it)
+        showEditor = false
+      },
+    )
+  }
+}
+
+@Composable
+private fun FuelPresetEditorDialog(
+  initial: FuelPresetEntity?,
+  onDismiss: () -> Unit,
+  onSave: (FuelPresetEntity) -> Unit,
+) {
+  val palette = LocalMotoPalette.current
+  var name by remember { mutableStateOf(initial?.name ?: "") }
+  var targetType by remember { mutableStateOf(initial?.targetType ?: "ALL") }
+  var priceText by remember { mutableStateOf((initial?.defaultPricePerLiter ?: 10000.0).toLong().toString()) }
+  var badgeHex by remember { mutableStateOf(initial?.badgeColorHex ?: "#3B82F6") }
+
+  ImeSafeFullDialog(
+    title = if (initial == null) "Tambah Preset BBM" else "Ubah Preset BBM",
+    onDismiss = onDismiss,
+    bottomActions = { closeThen ->
+      OutlinedButton(
+        onClick = { closeThen(onDismiss) },
+        modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Batal")
+      }
+      Spacer(modifier = Modifier.width(10.dp))
+      Button(
+        onClick = {
+          if (name.isNotBlank()) {
+            closeThen {
+              onSave(
+                FuelPresetEntity(
+                  id = initial?.id ?: 0L,
+                  name = name.trim(),
+                  targetType = targetType,
+                  defaultPricePerLiter = priceText.toDoubleOrNull() ?: 10000.0,
+                  badgeColorHex = badgeHex,
+                  isCustom = true,
+                )
+              )
+            }
+          }
+        },
+        modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Simpan BBM")
+      }
+    },
+  ) {
+    OutlinedTextField(
+      value = name,
+      onValueChange = { name = it },
+      label = { Text("Nama BBM *") },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    OutlinedTextField(
+      value = priceText,
+      onValueChange = { priceText = it.filter(Char::isDigit) },
+      label = { Text("Harga Default / Liter (Rp)") },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    Text("Berlaku Untuk", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      listOf("ALL" to "Semua", "MOTOR" to "Motor", "MOBIL" to "Mobil").forEach { (key, label) ->
+        FilterChip(selected = targetType == key, onClick = { targetType = key }, label = { Text(label) })
+      }
+    }
+    Spacer(modifier = Modifier.height(10.dp))
+    Row(
+      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      AccentColorSwatches.filter { it.hex.isNotBlank() }.forEach { swatch ->
+        val selected = badgeHex.equals(swatch.hex, ignoreCase = true)
+        Box(
+          modifier =
+            Modifier.size(34.dp)
+              .clip(CircleShape)
+              .background(swatch.color)
+              .border(if (selected) 3.dp else 1.dp, if (selected) palette.textPrimary else palette.border, CircleShape)
+              .clickable { badgeHex = swatch.hex }
+        )
+      }
+    }
+  }
+}
+
+@Composable
+fun GitHubRepoConfigDialog(
+  currentRepo: String,
+  onSave: (String) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val palette = LocalMotoPalette.current
+  var repoInput by remember { mutableStateOf(currentRepo) }
+
+  ImeSafeFullDialog(
+    title = "Repositori GitHub Auto-Update",
+    onDismiss = onDismiss,
+    bottomActions = { closeThen ->
+      OutlinedButton(
+        onClick = { closeThen(onDismiss) },
+        modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Batal")
+      }
+      Spacer(modifier = Modifier.width(10.dp))
+      Button(
+        onClick = { closeThen { onSave(repoInput) } },
+        colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.onPrimary),
+        modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
+      ) {
+        Text("Simpan Repo")
+      }
+    },
+  ) {
+    Text(
+      text = "Masukkan format owner/repo atau URL GitHub publik tempat file APK rilis diunggah.",
+      style = MaterialTheme.typography.bodySmall,
+      color = palette.textMuted,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    OutlinedTextField(
+      value = repoInput,
+      onValueChange = { repoInput = it },
+      label = { Text("Repositori GitHub") },
+      placeholder = { Text("contoh: ekofebri/motolog") },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+  }
+}
+
+@Composable
+fun AppChangelogDialog(onDismiss: () -> Unit) {
+  val palette = LocalMotoPalette.current
+  FloatingModalPortal(onDismissRequest = onDismiss) { closeThen ->
+    FloatingModalSurface {
+      Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+        Text(
+          text = "MotoLog v${BuildConfig.VERSION_NAME}",
+          style = MaterialTheme.typography.titleLarge,
+          color = palette.textPrimary,
+          fontWeight = FontWeight.Bold,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        HorizontalDivider(color = palette.border)
+        Spacer(modifier = Modifier.height(10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          Text("What's New:", style = MaterialTheme.typography.titleSmall, color = palette.primary)
+          Text("• Pencatatan servis & BBM multi-kendaraan berbasis SQL lokal", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Estimasi servis berikutnya kombinasi odometer (km) & interval hari", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Grafik pengeluaran bulanan interaktif Servis vs BBM", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Preset servis & BBM editable untuk Motor dan Mobil", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Auto-backup lokal ke folder device (SAF) otomatis saat input & berkala", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Kustomisasi penuh: 5 tema, 5 layout dashboard, 6 font, ukuran & warna teks", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Auto-update GitHub in-app dengan animasi tachometer & auto-cleanup APK", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+          onClick = { closeThen(onDismiss) },
+          modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+        ) {
+          Text("Tutup")
+        }
+      }
+    }
+  }
+}
