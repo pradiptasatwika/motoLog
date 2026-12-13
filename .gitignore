@@ -17,3 +17,27 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+
+# AI Studio internal workspace & uploaded chat attachments (screenshots, reference images, backups)
+.aistudio/
+public/
+
+# Local build outputs, compiled packages, & generated CI release notes
+.build-outputs/
+app/build/
+*.apk
+*.aab
+*.log
+release_notes.md
+
+# Keystores & personal MotoLog backup files
+*.jks
+*.keystore
+MotoLog_Backup_*.json
+motolog_backup_*.json
+motolog_auto_latest.json
+
+# OS & IDE extras
+Thumbs.db
+*.hprof
+
