@@ -27,6 +27,7 @@ import com.example.data.repository.VehicleSummary
 import com.example.update.AvailableUpdate
 import com.example.update.GitHubUpdateManager
 import com.example.update.UpdatePhase
+import com.example.widget.WidgetSyncManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -184,13 +185,17 @@ class MotoLogViewModel(application: Application) : AndroidViewModel(application)
 
   // Vehicle actions
   fun selectVehicle(vehicleId: Long) {
-    viewModelScope.launch { prefsRepo.setSelectedVehicleId(vehicleId) }
+    viewModelScope.launch {
+      prefsRepo.setSelectedVehicleId(vehicleId)
+      WidgetSyncManager.triggerAsyncRefresh(getApplication())
+    }
   }
 
   fun saveVehicle(vehicle: VehicleEntity, onSaved: (() -> Unit)? = null) {
     viewModelScope.launch {
       val id = repo.saveVehicle(vehicle)
       prefsRepo.setSelectedVehicleId(id)
+      WidgetSyncManager.triggerAsyncRefresh(getApplication())
       showToast(if (vehicle.id == 0L) "Kendaraan ditambahkan" else "Data kendaraan diperbarui")
       onSaved?.invoke()
     }

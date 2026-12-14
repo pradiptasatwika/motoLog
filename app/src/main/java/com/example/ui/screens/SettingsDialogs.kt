@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -492,15 +493,23 @@ fun AppChangelogDialog(onDismiss: () -> Unit) {
         Spacer(modifier = Modifier.height(10.dp))
         HorizontalDivider(color = palette.border)
         Spacer(modifier = Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          Text("What's New:", style = MaterialTheme.typography.titleSmall, color = palette.primary)
-          Text("• Pencatatan servis & BBM multi-kendaraan berbasis SQL lokal", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Estimasi servis berikutnya kombinasi odometer (km) & interval hari", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Grafik pengeluaran bulanan interaktif Servis vs BBM", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Preset servis & BBM editable untuk Motor dan Mobil", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Auto-backup lokal ke folder device (SAF) otomatis saat input & berkala", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Kustomisasi penuh: 5 tema, 5 layout dashboard, 6 font, ukuran & warna teks", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Auto-update GitHub in-app dengan animasi tachometer & auto-cleanup APK", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+        Column(
+          modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          Text("What's New (v1.1):", style = MaterialTheme.typography.titleSmall, color = palette.primary)
+          Text("• Widget Home Screen \"Asymmetric Floating Elements\" transparan dengan ilustrasi vektor 3/4 Motor & Mobil", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Widget responsif (2×1, 4×2, 4×3+), Material 3 Dynamic Color, ganti cepat kendaraan & sinkron otomatis", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Tombol kapsul melayang + BBM & + Servis langsung membuka form input dari Home Screen", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Menu Pengaturan kipas radial dengan panel kertas lipat 3D & dukungan restore backup JSON versi lama", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Perbaikan posisi kartu Tutorial Interaktif agar tidak lagi tumpang tindih dengan grafik & navigasi bawah", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+
+          Spacer(modifier = Modifier.height(8.dp))
+          Text("Riwayat v1.0:", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
+          Text("• Pencatatan servis & BBM multi-kendaraan berbasis SQL lokal", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Estimasi servis berikutnya kombinasi odometer (km) & interval hari", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Grafik pengeluaran bulanan interaktif Servis vs BBM", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Auto-backup lokal (SAF) & auto-update GitHub in-app dengan auto-cleanup APK", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
         }
         Spacer(modifier = Modifier.height(16.dp))
         Button(

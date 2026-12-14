@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MotoLog Widget Tokens (Dark Fallback API < 31) -->
+    <color name="widget_card_surface">#FF1E232B</color>
+    <color name="widget_card_surface_elevated">#FF282F3A</color>
+    <color name="widget_card_border">#2EFFFFFF</color>
+    <color name="widget_card_shadow_outer">#2E000000</color>
+    <color name="widget_card_shadow_inner">#4D000000</color>
+    <color name="widget_text_primary">#FFF8FAFC</color>
+    <color name="widget_text_secondary">#FFA1AAB8</color>
+    <color name="widget_pill_fuel_bg">#FF22D3EE</color>
+    <color name="widget_pill_fuel_fg">#FF082F49</color>
+    <color name="widget_pill_service_bg">#FFFB923C</color>
+    <color name="widget_pill_service_fg">#FF2A1400</color>
+    <color name="widget_vehicle_body">#FFFF8A3D</color>
+    <color name="widget_vehicle_body_hi">#FFFFBE85</color>
+    <color name="widget_vehicle_halo">#5AFFFFFF</color>
+    <color name="widget_status_safe">#FF22C55E</color>
+    <color name="widget_status_soon">#FFFBBF24</color>
+    <color name="widget_status_overdue">#FFF87171</color>
+    <color name="widget_track_bg">#2EFFFFFF</color>
+</resources>

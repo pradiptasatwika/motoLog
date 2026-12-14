@@ -17,14 +17,20 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalMotoPalette
+import kotlin.math.roundToInt
 
 data class TutorialStepSpec(
   val targetKey: String,
@@ -199,6 +206,9 @@ fun InteractiveTutorialOverlay(
           label = "borderAlpha",
         )
 
+    val topSystemInsetPx = WindowInsets.statusBars.union(WindowInsets.displayCutout).getTop(density).toFloat()
+    val bottomSystemInsetPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+
     BoxWithConstraints(
       modifier =
         Modifier.fillMaxSize().onGloballyPositioned { coords ->
@@ -233,35 +243,54 @@ fun InteractiveTutorialOverlay(
       }
 
       val gapPx = with(density) { 14.dp.toPx() }
-      val minTopPx = with(density) { 56.dp.toPx() }
-      val maxBottomMarginPx = with(density) { 88.dp.toPx() }
-      val measuredCardHeight = if (cardHeightPx > 0) cardHeightPx.toFloat() else with(density) { 200.dp.toPx() }
+      val safeMarginPx = with(density) { 12.dp.toPx() }
+      val safeTopPx = topSystemInsetPx + safeMarginPx
+      val bottomNavGuardPx =
+        if (step.targetKey == "bottom_nav_bar") 0f else with(density) { 78.dp.toPx() }
+      val safeBottomPx =
+        (fullHeightPx - bottomSystemInsetPx - safeMarginPx - bottomNavGuardPx)
+          .coerceAtLeast(safeTopPx + with(density) { 140.dp.toPx() })
 
-      val spaceBelow = fullHeightPx - animatedRect.bottom - maxBottomMarginPx
-      val placeBelow = spaceBelow >= measuredCardHeight + gapPx || animatedRect.center.y < fullHeightPx * 0.45f
+      val measuredCardHeight =
+        if (cardHeightPx > 0) cardHeightPx.toFloat() else with(density) { 210.dp.toPx() }
+
+      val spaceBelow = (safeBottomPx - (animatedRect.bottom + gapPx)).coerceAtLeast(0f)
+      val spaceAbove = ((animatedRect.top - gapPx) - safeTopPx).coerceAtLeast(0f)
+
+      val placeBelow =
+        when {
+          step.targetKey == "bottom_nav_bar" -> false
+          spaceBelow >= measuredCardHeight && animatedRect.center.y <= fullHeightPx * 0.52f -> true
+          spaceAbove >= measuredCardHeight -> false
+          spaceBelow >= measuredCardHeight -> true
+          else -> spaceBelow >= spaceAbove
+        }
+
+      val availableSpacePx =
+        (if (placeBelow) spaceBelow else spaceAbove).coerceAtLeast(with(density) { 140.dp.toPx() })
+      val effectiveCardHeight = measuredCardHeight.coerceAtMost(availableSpacePx)
 
       val rawCardTop =
         if (placeBelow) {
           animatedRect.bottom + gapPx
         } else {
-          animatedRect.top - measuredCardHeight - gapPx
+          animatedRect.top - effectiveCardHeight - gapPx
         }
-      val clampedCardTop =
-        rawCardTop.coerceIn(
-          minimumValue = minTopPx,
-          maximumValue = (fullHeightPx - measuredCardHeight - maxBottomMarginPx).coerceAtLeast(minTopPx),
-        ).toInt()
 
+      val maxAllowedTop = (safeBottomPx - effectiveCardHeight).coerceAtLeast(safeTopPx)
+      val clampedCardTop = rawCardTop.coerceIn(safeTopPx, maxAllowedTop).roundToInt()
+      val maxCardHeightDp = with(density) { availableSpacePx.toDp() }
+
+      // Keep offset parent aligned to BoxWithConstraints (no statusBarsPadding!) so Y coordinates match 1:1
       Box(
         modifier =
           Modifier.fillMaxSize()
-            .statusBarsPadding()
-            .navigationBarsPadding()
             .padding(horizontal = 16.dp)
       ) {
         Surface(
           modifier =
             Modifier.fillMaxWidth()
+              .heightIn(max = maxCardHeightDp)
               .onSizeChanged { cardHeightPx = it.height }
               .offset { IntOffset(0, clampedCardTop) },
           shape = RoundedCornerShape(20.dp),
@@ -269,7 +298,9 @@ fun InteractiveTutorialOverlay(
           border = BorderStroke(1.5.dp, palette.primary),
           shadowElevation = 12.dp,
         ) {
-          Column(modifier = Modifier.padding(16.dp)) {
+          Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)
+          ) {
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.SpaceBetween,

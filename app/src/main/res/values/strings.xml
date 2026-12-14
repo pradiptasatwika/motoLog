@@ -8,4 +8,8 @@
     <string name="cd_add_vehicle">Tambah Kendaraan</string>
     <string name="cd_add_service">Catat Servis</string>
     <string name="cd_add_fuel">Catat BBM</string>
+    <string name="widget_name">MotoLog Status</string>
+    <string name="widget_description">Pantau estimasi servis, konsumsi BBM, dan catat cepat langsung dari Home Screen.</string>
+    <string name="cd_widget_vehicle_illustration">Ilustrasi kendaraan MotoLog</string>
+    <string name="cd_widget_switch_vehicle">Ganti kendaraan aktif</string>
 </resources>

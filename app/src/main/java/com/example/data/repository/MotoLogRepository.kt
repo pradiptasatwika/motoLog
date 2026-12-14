@@ -12,6 +12,7 @@ import com.example.data.local.ServicePresetEntity
 import com.example.data.local.ServiceRecordEntity
 import com.example.data.local.VehicleEntity
 import com.example.data.preferences.UserPreferencesRepository
+import com.example.widget.WidgetSyncManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
@@ -233,10 +234,12 @@ class MotoLogRepository(
 
     prefsRepo.setSelectedVehicleId(motorId)
     prefsRepo.setDemoDataSeeded(true)
+    WidgetSyncManager.triggerAsyncRefresh(context)
     return true
   }
 
   private suspend fun triggerAutoBackupIfEnabled() {
+    WidgetSyncManager.triggerAsyncRefresh(context)
     val prefs = prefsRepo.preferencesFlow.first()
     if (prefs.autoBackupOnInput && prefs.backupFolderUri.isNotBlank()) {
       when (val result = backupManager.exportToFolder(prefs.backupFolderUri, isAutoInput = true)) {
@@ -446,6 +449,7 @@ class MotoLogRepository(
         result.timestampMillis,
         "${result.fileName} (${result.recordCount} item)",
       )
+      WidgetSyncManager.triggerAsyncRefresh(context)
     }
     return result
   }
@@ -459,5 +463,6 @@ class MotoLogRepository(
       fuelRecords = emptyList(),
     )
     prefsRepo.setSelectedVehicleId(-1L)
+    WidgetSyncManager.triggerAsyncRefresh(context)
   }
 }

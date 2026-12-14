@@ -2,6 +2,18 @@
 
 Semua perubahan penting pada aplikasi **MotoLog** dicatat di dokumen ini.
 
+## [1.1] - 2026-12-14
+
+### What's New
+- **Widget Home Screen "Asymmetric Floating Elements"**: Widget baru dengan wadah transparan tanpa kotak bingkai, ilustrasi vektor 3/4 Motor & Mobil yang menonjol keluar garis kartu, dukungan Material 3 Dynamic Color (otomatis gelap/terang sesuai sistem), serta tombol kapsul melayang `+ BBM` dan `+ Servis` langsung ke form input.
+- **Widget Responsif & Sinkron Otomatis**: Ukuran widget dapat diatur bebas oleh pengguna (mode ringkas, standar 4×2, hingga diperbesar 4×3+ yang menampilkan odometer, servis terakhir, dan daftar estimasi servis), dilengkapi tombol ganti cepat kendaraan dan sinkronisasi otomatis tiap ada perubahan data.
+- **Menu Pengaturan Kipas Radial & Kertas Lipat 3D**: Navigasi Pengaturan baru berbentuk kipas radial interaktif yang membuka panel catatan bergaya kertas lipat tiga dimensi.
+- **Dukungan Restore Backup Versi Lama**: Otomatis mengenali dan memigrasi file backup JSON MotoLog versi sebelumnya termasuk rincian item servis dan sinkronisasi odometer tertinggi.
+
+### Perbaikan & Peningkatan
+- **Perbaikan Posisi Tutorial Interaktif**: Menyelaraskan koordinat kartu panduan dengan *window insets* sistem agar tidak lagi tumpang tindih dengan grafik pengeluaran maupun bilah navigasi bawah.
+- **Pembaruan Pipeline Rilis Otomatis**: Upgrade workflow build & rilis GitHub ke runtime Node.js 24.
+
 ## [1.0] - 2026-12-12
 
 ### What's New

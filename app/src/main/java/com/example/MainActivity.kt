@@ -1,5 +1,6 @@
 package com.example
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -83,22 +84,39 @@ import com.example.ui.screens.VehicleFormDialog
 import com.example.ui.theme.LocalMotoPalette
 import com.example.ui.theme.MotoLogTheme
 import com.example.update.GitHubUpdateManager
+import com.example.widget.MotoLogWidgetIntents
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+data class PendingWidgetLaunch(
+  val action: String,
+  val vehicleId: Long,
+  val token: Long = System.nanoTime(),
+)
 
 class MainActivity : ComponentActivity() {
 
   private val viewModel: MotoLogViewModel by viewModels()
+  private val _pendingWidgetLaunch = MutableStateFlow<PendingWidgetLaunch?>(null)
+  private val pendingWidgetLaunch = _pendingWidgetLaunch.asStateFlow()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    handleWidgetIntent(intent)
     setContent {
       val uiState by viewModel.uiState.collectAsStateWithLifecycle()
       val updatePhase by viewModel.updatePhase.collectAsStateWithLifecycle()
       val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
       val tutorialVisible by viewModel.tutorialVisible.collectAsStateWithLifecycle()
       val tutorialStep by viewModel.tutorialStepIndex.collectAsStateWithLifecycle()
+      val widgetLaunch by pendingWidgetLaunch.collectAsStateWithLifecycle()
 
-      var showSplash by remember { mutableStateOf(true) }
+      var showSplash by remember { mutableStateOf(widgetLaunch == null) }
+
+      LaunchedEffect(widgetLaunch) {
+        if (widgetLaunch != null) showSplash = false
+      }
 
       MotoLogTheme(prefs = uiState.preferences) {
         if (showSplash) {
@@ -111,10 +129,31 @@ class MainActivity : ComponentActivity() {
             toastMessage = toastMessage,
             tutorialVisible = tutorialVisible,
             tutorialStep = tutorialStep,
+            pendingWidgetLaunch = widgetLaunch,
+            onConsumeWidgetLaunch = { _pendingWidgetLaunch.value = null },
           )
         }
       }
     }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    handleWidgetIntent(intent)
+  }
+
+  private fun handleWidgetIntent(intent: Intent?) {
+    val widgetAction =
+      intent?.getStringExtra(MotoLogWidgetIntents.EXTRA_WIDGET_ACTION)
+        ?: intent?.action?.takeIf {
+          it == MotoLogWidgetIntents.ACTION_OPEN_DASHBOARD ||
+            it == MotoLogWidgetIntents.ACTION_ADD_FUEL ||
+            it == MotoLogWidgetIntents.ACTION_ADD_SERVICE
+        }
+        ?: return
+    val vehicleId = intent?.getLongExtra(MotoLogWidgetIntents.EXTRA_VEHICLE_ID, -1L) ?: -1L
+    _pendingWidgetLaunch.value = PendingWidgetLaunch(action = widgetAction, vehicleId = vehicleId)
   }
 
   override fun onResume() {
@@ -132,6 +171,8 @@ private fun MotoLogAppShell(
   toastMessage: String?,
   tutorialVisible: Boolean,
   tutorialStep: Int,
+  pendingWidgetLaunch: PendingWidgetLaunch?,
+  onConsumeWidgetLaunch: () -> Unit,
 ) {
   val palette = LocalMotoPalette.current
   val snackbarHostState = remember { SnackbarHostState() }
@@ -170,6 +211,46 @@ private fun MotoLogAppShell(
       snackbarHostState.showSnackbar(toastMessage)
       viewModel.consumeToast()
     }
+  }
+
+  LaunchedEffect(pendingWidgetLaunch, uiState.isLoaded) {
+    val req = pendingWidgetLaunch ?: return@LaunchedEffect
+    if (!uiState.isLoaded) return@LaunchedEffect
+
+    activeSettingsSubCategory = null
+    isSettingsFanOpen = false
+    currentTab = MainTab.DASHBOARD
+
+    if (req.vehicleId > 0L && uiState.vehicles.any { it.id == req.vehicleId }) {
+      viewModel.selectVehicle(req.vehicleId)
+    }
+
+    when (req.action) {
+      MotoLogWidgetIntents.ACTION_ADD_FUEL -> {
+        if (uiState.vehicles.isEmpty()) {
+          editingVehicle = null
+          showVehicleForm = true
+          viewModel.showToast("Tambahkan kendaraan terlebih dahulu")
+        } else {
+          editingFuel = null
+          showServiceForm = false
+          showFuelForm = true
+        }
+      }
+      MotoLogWidgetIntents.ACTION_ADD_SERVICE -> {
+        if (uiState.vehicles.isEmpty()) {
+          editingVehicle = null
+          showVehicleForm = true
+          viewModel.showToast("Tambahkan kendaraan terlebih dahulu")
+        } else {
+          editingService = null
+          showFuelForm = false
+          showServiceForm = true
+        }
+      }
+      MotoLogWidgetIntents.ACTION_OPEN_DASHBOARD -> Unit
+    }
+    onConsumeWidgetLaunch()
   }
 
   // Back button from secondary tabs returns to Dashboard cleanly
