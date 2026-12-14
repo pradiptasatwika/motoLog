@@ -33,6 +33,7 @@ release_notes.md
 # Keystores & personal MotoLog backup files
 *.jks
 *.keystore
+keystore.b64
 MotoLog_Backup_*.json
 motolog_backup_*.json
 motolog_auto_latest.json
