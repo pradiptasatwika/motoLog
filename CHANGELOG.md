@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada aplikasi **MotoLog** dicatat di dokumen ini.
 
+## [1.2] - 2026-12-19
+
+### What's New
+- **Tema Klasik Retro pada Form Edit & Pemilih Tanggal**: Seluruh form tambah/ubah (Kendaraan, Servis, BBM), pengelola & editor preset, konfigurasi GitHub, serta kalender pemilih tanggal kini otomatis menyesuaikan gaya **panel kayu walnut, bingkai bezel krom, dan isian dial krem** saat template dasbor Klasik Retro dipilih.
+- **Kontras Dua Lapis pada Modal Retro**: Menjaga keterbacaan teks gading di atas panel kayu gelap dan tinta espresso di atas isian/kartu dial krem tanpa memengaruhi template dasbor lainnya.
+
+### Perbaikan & Peningkatan
+- **Tata Letak Widget Kecil & Ganti Kendaraan**: Memperbaiki tampilan widget ukuran kecil/meninggi (2×2 & 2×3) agar tetap menampilkan KPI servis, BBM, dan tombol aksi cepat, serta memperbaiki tombol ganti kendaraan agar bekerja mandiri di widget tanpa mengubah kendaraan aktif di aplikasi.
+
 ## [1.1] - 2026-12-14
 
 ### What's New

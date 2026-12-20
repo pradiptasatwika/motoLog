@@ -862,9 +862,9 @@ private fun AllServiceEstimatesDialog(
   estimates: List<ServiceEstimateItem>,
   onDismiss: () -> Unit,
 ) {
-  val palette = LocalMotoPalette.current
   FloatingModalPortal(onDismissRequest = onDismiss) { closeThen ->
     FloatingModalSurface {
+      val palette = LocalMotoPalette.current
       Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
         Text(
           text = "Estimasi Servis • $vehicleName",

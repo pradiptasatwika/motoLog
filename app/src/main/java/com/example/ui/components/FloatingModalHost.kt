@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,7 +45,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.LocalIsVintageChrome
 import com.example.ui.theme.LocalMotoPalette
+import com.example.ui.theme.VintageWalnutColorScheme
+import com.example.ui.theme.VintageWalnutPalette
+import com.example.ui.theme.vintageWalnutPanel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -208,14 +213,37 @@ fun FloatingModalSurface(
   content: @Composable () -> Unit,
 ) {
   val palette = LocalMotoPalette.current
-  Surface(
-    modifier = modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(28.dp),
-    color = palette.surface,
-    tonalElevation = 8.dp,
-    shadowElevation = 24.dp,
-    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.24f)),
-  ) {
-    content()
+  val isVintage = LocalIsVintageChrome.current
+
+  if (isVintage) {
+    Surface(
+      modifier = modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(28.dp),
+      color = Color.Transparent,
+      tonalElevation = 0.dp,
+      shadowElevation = 24.dp,
+    ) {
+      Box(modifier = Modifier.fillMaxWidth().vintageWalnutPanel(cornerRadiusDp = 28)) {
+        CompositionLocalProvider(LocalMotoPalette provides VintageWalnutPalette) {
+          MaterialTheme(
+            colorScheme = VintageWalnutColorScheme,
+            typography = MaterialTheme.typography,
+            shapes = MaterialTheme.shapes,
+            content = content,
+          )
+        }
+      }
+    }
+  } else {
+    Surface(
+      modifier = modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(28.dp),
+      color = palette.surface,
+      tonalElevation = 8.dp,
+      shadowElevation = 24.dp,
+      border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.24f)),
+    ) {
+      content()
+    }
   }
 }

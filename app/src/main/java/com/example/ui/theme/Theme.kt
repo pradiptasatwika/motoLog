@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.example.data.preferences.AppFontOption
+import com.example.data.preferences.DashboardTemplate
 import com.example.data.preferences.ThemePreset
 import com.example.data.preferences.UserPreferences
 
@@ -102,8 +103,12 @@ fun MotoLogTheme(
     }
 
   val typography = buildMotoTypography(prefs.fontOption, prefs.fontScale)
+  val isVintageChrome = prefs.dashboardTemplate == DashboardTemplate.VINTAGE_CHROME
 
-  CompositionLocalProvider(LocalMotoPalette provides finalPalette) {
+  CompositionLocalProvider(
+    LocalMotoPalette provides finalPalette,
+    LocalIsVintageChrome provides isVintageChrome,
+  ) {
     MaterialTheme(
       colorScheme = colorScheme,
       typography = typography,

@@ -73,7 +73,17 @@ import com.example.data.repository.AnalyticsCalculator
 import com.example.ui.components.FloatingModalPortal
 import com.example.ui.components.FloatingModalSurface
 import com.example.ui.theme.AccentColorSwatches
+import com.example.ui.theme.LocalIsVintageChrome
 import com.example.ui.theme.LocalMotoPalette
+import com.example.ui.theme.MotoDatePickerDialog
+import com.example.ui.theme.MotoFormTextField
+import com.example.ui.theme.VintageColors
+import com.example.ui.theme.VintageWalnutPalette
+import com.example.ui.theme.retroFilterChipBorder
+import com.example.ui.theme.retroFilterChipColors
+import com.example.ui.theme.retroOutlinedButtonBorder
+import com.example.ui.theme.retroOutlinedButtonColors
+import com.example.ui.theme.retroSwitchColors
 import com.example.ui.util.Formatters
 import java.util.Locale
 
@@ -84,7 +94,8 @@ fun VehicleFormDialog(
   onSave: (VehicleEntity) -> Unit,
   onDelete: ((VehicleEntity) -> Unit)? = null,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var name by remember { mutableStateOf(initial?.name ?: "") }
   var type by remember { mutableStateOf(initial?.type ?: "MOTOR") }
   var brandModel by remember { mutableStateOf(initial?.brandModel ?: "") }
@@ -104,12 +115,14 @@ fun VehicleFormDialog(
           onClick = { closeThen { onDelete(initial) } },
           modifier = Modifier.minimumInteractiveComponentSize().testTag("delete_vehicle_form_btn"),
         ) {
-          Text("Hapus", color = palette.dangerColor)
+          Text("Hapus", color = palette.dangerColor, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.width(8.dp))
       }
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Batal")
@@ -147,7 +160,7 @@ fun VehicleFormDialog(
           ),
         modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize().testTag("save_vehicle_btn"),
       ) {
-        Text("Simpan")
+        Text("Simpan", fontWeight = FontWeight.Bold)
       }
     },
   ) {
@@ -155,56 +168,54 @@ fun VehicleFormDialog(
     Spacer(modifier = Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
       listOf("MOTOR" to "Sepeda Motor", "MOBIL" to "Mobil").forEach { (key, label) ->
+        val selected = type == key
         FilterChip(
-          selected = type == key,
+          selected = selected,
           onClick = { type = key },
           label = { Text(label) },
-          colors =
-            FilterChipDefaults.filterChipColors(
-              selectedContainerColor = palette.primary.copy(alpha = 0.2f),
-              selectedLabelColor = palette.primary,
-            ),
+          colors = retroFilterChipColors(accentColor = palette.primary),
+          border = retroFilterChipBorder(selected = selected, accentColor = palette.primary),
         )
       }
     }
 
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = name,
       onValueChange = {
         name = it
         errorMsg = null
       },
-      label = { Text("Nama / Julukan *") },
-      placeholder = { Text("Contoh: Vario 160 Harian / Avanza") },
+      label = "Nama / Julukan *",
+      placeholder = "Contoh: Vario 160 Harian / Avanza",
       singleLine = true,
       modifier = Modifier.fillMaxWidth().testTag("vehicle_name_input"),
     )
 
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = brandModel,
       onValueChange = { brandModel = it },
-      label = { Text("Merek & Tipe") },
-      placeholder = { Text("Contoh: Honda Vario 160 ABS") },
+      label = "Merek & Tipe",
+      placeholder = "Contoh: Honda Vario 160 ABS",
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
 
     Spacer(modifier = Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = plateNumber,
         onValueChange = { plateNumber = it },
-        label = { Text("Plat Nomor") },
-        placeholder = { Text("B 1234 XYZ") },
+        label = "Plat Nomor",
+        placeholder = "B 1234 XYZ",
         singleLine = true,
         modifier = Modifier.weight(1.2f),
       )
-      OutlinedTextField(
+      MotoFormTextField(
         value = yearText,
         onValueChange = { yearText = it.filter(Char::isDigit).take(4) },
-        label = { Text("Tahun") },
+        label = "Tahun",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(0.8f),
@@ -212,10 +223,10 @@ fun VehicleFormDialog(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = odometerText,
       onValueChange = { odometerText = it.filter(Char::isDigit) },
-      label = { Text("Odometer Saat Ini (km)") },
+      label = "Odometer Saat Ini (km)",
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
       singleLine = true,
       modifier = Modifier.fillMaxWidth().testTag("vehicle_odo_input"),
@@ -232,12 +243,18 @@ fun VehicleFormDialog(
         val selected = accentHex.equals(swatch.hex, ignoreCase = true)
         Box(
           modifier =
-            Modifier.size(36.dp)
+            Modifier.minimumInteractiveComponentSize()
+              .size(36.dp)
               .clip(CircleShape)
               .background(swatch.color)
               .border(
-                width = if (selected) 3.dp else 1.dp,
-                color = if (selected) palette.textPrimary else palette.border,
+                width = if (selected) 3.dp else 1.2.dp,
+                color =
+                  if (selected) {
+                    if (isVintage) VintageColors.IvoryText else palette.textPrimary
+                  } else {
+                    if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.7f) else palette.border
+                  },
                 shape = CircleShape,
               )
               .clickable { accentHex = swatch.hex }
@@ -246,10 +263,11 @@ fun VehicleFormDialog(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = notes,
       onValueChange = { notes = it },
-      label = { Text("Catatan") },
+      label = "Catatan",
+      singleLine = false,
       maxLines = 2,
       modifier = Modifier.fillMaxWidth(),
     )
@@ -272,7 +290,8 @@ fun ServiceRecordFormDialog(
   onSave: (ServiceRecordEntity) -> Unit,
   onDelete: ((ServiceRecordEntity) -> Unit)? = null,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var selectedVehicleId by remember {
     mutableLongStateOf(initial?.vehicleId ?: defaultVehicleId.takeIf { it > 0L } ?: vehicles.firstOrNull()?.id ?: 0L)
   }
@@ -321,12 +340,14 @@ fun ServiceRecordFormDialog(
           onClick = { closeThen { onDelete(initial) } },
           modifier = Modifier.minimumInteractiveComponentSize(),
         ) {
-          Text("Hapus", color = palette.dangerColor)
+          Text("Hapus", color = palette.dangerColor, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.width(6.dp))
       }
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Batal")
@@ -363,11 +384,11 @@ fun ServiceRecordFormDialog(
         colors =
           ButtonDefaults.buttonColors(
             containerColor = palette.serviceAccent,
-            contentColor = palette.onPrimary,
+            contentColor = if (isVintage) VintageColors.IvoryText else palette.onPrimary,
           ),
         modifier = Modifier.weight(1.4f).minimumInteractiveComponentSize().testTag("save_service_btn"),
       ) {
-        Text("Simpan Servis")
+        Text("Simpan Servis", fontWeight = FontWeight.Bold)
       }
     },
   ) {
@@ -378,13 +399,16 @@ fun ServiceRecordFormDialog(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       vehicles.forEach { v ->
+        val selected = v.id == selectedVehicleId
         FilterChip(
-          selected = v.id == selectedVehicleId,
+          selected = selected,
           onClick = {
             selectedVehicleId = v.id
             if (initial == null) odometerText = v.currentOdometerKm.toString()
           },
           label = { Text(v.name) },
+          colors = retroFilterChipColors(accentColor = palette.primary),
+          border = retroFilterChipBorder(selected = selected, accentColor = palette.primary),
         )
       }
     }
@@ -397,8 +421,9 @@ fun ServiceRecordFormDialog(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       relevantPresets.forEach { preset ->
+        val selected = categoryName.equals(preset.name, ignoreCase = true)
         FilterChip(
-          selected = categoryName.equals(preset.name, ignoreCase = true),
+          selected = selected,
           onClick = {
             selectedPresetId = preset.id
             categoryName = preset.name
@@ -409,17 +434,16 @@ fun ServiceRecordFormDialog(
             focusManager.clearFocus()
           },
           label = { Text(preset.name) },
-          colors =
-            FilterChipDefaults.filterChipColors(
-              selectedContainerColor = palette.serviceAccent.copy(alpha = 0.2f),
-              selectedLabelColor = palette.serviceAccent,
-            ),
+          colors = retroFilterChipColors(accentColor = palette.serviceAccent),
+          border = retroFilterChipBorder(selected = selected, accentColor = palette.serviceAccent),
         )
       }
     }
 
     Spacer(modifier = Modifier.height(6.dp))
-    OutlinedTextField(
+    val serviceFieldIconAccent = if (isVintage) VintageColors.VintageRed else palette.serviceAccent
+    val serviceFieldMutedIcon = if (isVintage) VintageColors.DialRingInk else palette.textMuted
+    MotoFormTextField(
       value = categoryName,
       onValueChange = { typed ->
         categoryName = typed
@@ -433,8 +457,8 @@ fun ServiceRecordFormDialog(
         }
         errorMsg = null
       },
-      label = { Text("Kategori / Pekerjaan Servis *") },
-      placeholder = { Text("Pilih daftar atau ketik kategori baru") },
+      label = "Kategori / Pekerjaan Servis *",
+      placeholder = "Pilih daftar atau ketik kategori baru",
       singleLine = true,
       trailingIcon = {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -451,7 +475,7 @@ fun ServiceRecordFormDialog(
               Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = "Hapus teks kategori",
-                tint = palette.textMuted,
+                tint = serviceFieldMutedIcon,
                 modifier = Modifier.size(18.dp),
               )
             }
@@ -472,7 +496,7 @@ fun ServiceRecordFormDialog(
                 if (showCategoryPicker) Icons.Rounded.KeyboardArrowUp
                 else Icons.Rounded.KeyboardArrowDown,
               contentDescription = "Daftar kategori servis",
-              tint = palette.serviceAccent,
+              tint = serviceFieldIconAccent,
             )
           }
         }
@@ -500,12 +524,22 @@ fun ServiceRecordFormDialog(
         trimmedQuery.isNotEmpty() &&
           relevantPresets.any { it.name.equals(trimmedQuery, ignoreCase = true) }
 
+      val dropdownBg = if (isVintage) VintageColors.CreamDial else palette.surfaceVariant
+      val dropdownBorder =
+        if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.85f)
+        else palette.serviceAccent.copy(alpha = 0.45f)
+      val dropdownText = if (isVintage) VintageColors.DialInk else palette.textPrimary
+      val dropdownMuted = if (isVintage) VintageColors.DialRingInk else palette.textMuted
+      val dropdownAccent = if (isVintage) VintageColors.VintageRed else palette.serviceAccent
+      val dropdownDivider =
+        if (isVintage) VintageColors.DialRingInk.copy(alpha = 0.25f) else palette.border
+
       Surface(
         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         shape = RoundedCornerShape(14.dp),
-        color = palette.surfaceVariant,
-        border = BorderStroke(1.dp, palette.serviceAccent.copy(alpha = 0.45f)),
-        tonalElevation = 4.dp,
+        color = dropdownBg,
+        border = BorderStroke(1.2.dp, dropdownBorder),
+        tonalElevation = if (isVintage) 0.dp else 4.dp,
       ) {
         Column(
           modifier =
@@ -525,7 +559,7 @@ fun ServiceRecordFormDialog(
                     focusManager.clearFocus()
                   }
                   .heightIn(min = 48.dp)
-                  .background(palette.serviceAccent.copy(alpha = 0.14f))
+                  .background(dropdownAccent.copy(alpha = if (isVintage) 0.12f else 0.14f))
                   .padding(horizontal = 12.dp, vertical = 8.dp)
                   .testTag("new_service_category_option"),
               verticalAlignment = Alignment.CenterVertically,
@@ -533,7 +567,7 @@ fun ServiceRecordFormDialog(
               Icon(
                 imageVector = Icons.Rounded.Add,
                 contentDescription = "Kategori baru",
-                tint = palette.serviceAccent,
+                tint = dropdownAccent,
                 modifier = Modifier.size(18.dp),
               )
               Spacer(modifier = Modifier.width(8.dp))
@@ -541,18 +575,18 @@ fun ServiceRecordFormDialog(
                 Text(
                   text = "Pakai & simpan \"$trimmedQuery\"",
                   style = MaterialTheme.typography.labelLarge,
-                  color = palette.serviceAccent,
+                  color = dropdownAccent,
                   fontWeight = FontWeight.Bold,
                 )
                 Text(
                   text = "Kategori baru otomatis disimpan ke daftar saat Simpan Servis",
                   style = MaterialTheme.typography.labelSmall,
-                  color = palette.textMuted,
+                  color = dropdownMuted,
                 )
               }
             }
             if (filteredPresets.isNotEmpty()) {
-              HorizontalDivider(color = palette.border)
+              HorizontalDivider(color = dropdownDivider)
             }
           }
 
@@ -572,7 +606,7 @@ fun ServiceRecordFormDialog(
                   }
                   .heightIn(min = 48.dp)
                   .background(
-                    if (isSelected) palette.serviceAccent.copy(alpha = 0.1f)
+                    if (isSelected) dropdownAccent.copy(alpha = if (isVintage) 0.14f else 0.1f)
                     else Color.Transparent
                   )
                   .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -583,26 +617,26 @@ fun ServiceRecordFormDialog(
                 Text(
                   text = preset.name,
                   style = MaterialTheme.typography.bodyMedium,
-                  color = if (isSelected) palette.serviceAccent else palette.textPrimary,
+                  color = if (isSelected) dropdownAccent else dropdownText,
                   fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 )
                 Text(
                   text = "${Formatters.km(preset.intervalKm)} • ${preset.intervalDays} hari",
                   style = MaterialTheme.typography.labelSmall,
-                  color = palette.textMuted,
+                  color = dropdownMuted,
                 )
               }
               if (isSelected) {
                 Icon(
                   imageVector = Icons.Rounded.Check,
                   contentDescription = "Dipilih",
-                  tint = palette.serviceAccent,
+                  tint = dropdownAccent,
                   modifier = Modifier.size(18.dp),
                 )
               }
             }
             if (index < filteredPresets.lastIndex) {
-              HorizontalDivider(color = palette.border.copy(alpha = 0.5f))
+              HorizontalDivider(color = dropdownDivider.copy(alpha = 0.65f))
             }
           }
         }
@@ -611,18 +645,18 @@ fun ServiceRecordFormDialog(
 
     Spacer(modifier = Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = odometerText,
         onValueChange = { odometerText = it.filter(Char::isDigit) },
-        label = { Text("Odometer (km)") },
+        label = "Odometer (km)",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1f).testTag("service_odo_input"),
       )
-      OutlinedTextField(
+      MotoFormTextField(
         value = costText,
         onValueChange = { costText = it.filter(Char::isDigit) },
-        label = { Text("Biaya (Rp)") },
+        label = "Biaya (Rp)",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1f).testTag("service_cost_input"),
@@ -630,24 +664,37 @@ fun ServiceRecordFormDialog(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
+    val dateBg = if (isVintage) VintageColors.CreamDial else palette.surfaceVariant
+    val dateLabelColor = if (isVintage) VintageColors.DialRingInk else palette.textMuted
+    val dateValueColor = if (isVintage) VintageColors.DialInk else palette.textPrimary
+    val dateIconTint = if (isVintage) VintageColors.WalnutMid else palette.primary
     Surface(
       modifier =
         Modifier.fillMaxWidth()
+          .minimumInteractiveComponentSize()
           .clip(RoundedCornerShape(12.dp))
           .clickable { showDatePicker = true },
-      color = palette.surfaceVariant,
+      color = dateBg,
       shape = RoundedCornerShape(12.dp),
+      border =
+        if (isVintage) BorderStroke(1.2.dp, VintageColors.ChromeMid.copy(alpha = 0.85f))
+        else null,
     ) {
       Row(
         modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Text("Tanggal Servis", style = MaterialTheme.typography.bodyMedium, color = palette.textMuted)
+        Text("Tanggal Servis", style = MaterialTheme.typography.bodyMedium, color = dateLabelColor)
         Row(verticalAlignment = Alignment.CenterVertically) {
-          Icon(Icons.Rounded.CalendarToday, contentDescription = null, tint = palette.primary, modifier = Modifier.size(16.dp))
+          Icon(Icons.Rounded.CalendarToday, contentDescription = null, tint = dateIconTint, modifier = Modifier.size(16.dp))
           Spacer(modifier = Modifier.width(6.dp))
-          Text(Formatters.dateShort(dateMillis), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+          Text(
+            Formatters.dateShort(dateMillis),
+            style = MaterialTheme.typography.labelLarge,
+            color = dateValueColor,
+            fontWeight = FontWeight.Bold,
+          )
         }
       }
     }
@@ -656,18 +703,18 @@ fun ServiceRecordFormDialog(
     Text("Target Estimasi Servis Berikutnya", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
     Spacer(modifier = Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = intervalKmText,
         onValueChange = { intervalKmText = it.filter(Char::isDigit) },
-        label = { Text("Interval Jarak (km)") },
+        label = "Interval Jarak (km)",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1f),
       )
-      OutlinedTextField(
+      MotoFormTextField(
         value = intervalDaysText,
         onValueChange = { intervalDaysText = it.filter(Char::isDigit) },
-        label = { Text("Interval Hari") },
+        label = "Interval Hari",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1f),
@@ -675,19 +722,20 @@ fun ServiceRecordFormDialog(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = workshop,
       onValueChange = { workshop = it },
-      label = { Text("Nama Bengkel (Opsional)") },
+      label = "Nama Bengkel (Opsional)",
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
 
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = notes,
       onValueChange = { notes = it },
-      label = { Text("Catatan / Merek Sparepart") },
+      label = "Catatan / Merek Sparepart",
+      singleLine = false,
       maxLines = 2,
       modifier = Modifier.fillMaxWidth(),
     )
@@ -699,23 +747,11 @@ fun ServiceRecordFormDialog(
   }
 
   if (showDatePicker) {
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = dateMillis)
-    DatePickerDialog(
-      onDismissRequest = { showDatePicker = false },
-      confirmButton = {
-        TextButton(
-          onClick = {
-            pickerState.selectedDateMillis?.let { dateMillis = it }
-            showDatePicker = false
-          }
-        ) {
-          Text("Pilih")
-        }
-      },
-      dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Batal") } },
-    ) {
-      DatePicker(state = pickerState)
-    }
+    MotoDatePickerDialog(
+      initialDateMillis = dateMillis,
+      onDismiss = { showDatePicker = false },
+      onConfirm = { dateMillis = it },
+    )
   }
 }
 
@@ -730,7 +766,8 @@ fun FuelRecordFormDialog(
   onSave: (FuelRecordEntity) -> Unit,
   onDelete: ((FuelRecordEntity) -> Unit)? = null,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var selectedVehicleId by remember {
     mutableLongStateOf(initial?.vehicleId ?: defaultVehicleId.takeIf { it > 0L } ?: vehicles.firstOrNull()?.id ?: 0L)
   }
@@ -778,12 +815,14 @@ fun FuelRecordFormDialog(
           onClick = { closeThen { onDelete(initial) } },
           modifier = Modifier.minimumInteractiveComponentSize(),
         ) {
-          Text("Hapus", color = palette.dangerColor)
+          Text("Hapus", color = palette.dangerColor, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.width(6.dp))
       }
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Batal")
@@ -837,7 +876,7 @@ fun FuelRecordFormDialog(
           ),
         modifier = Modifier.weight(1.4f).minimumInteractiveComponentSize().testTag("save_fuel_btn"),
       ) {
-        Text("Simpan BBM")
+        Text("Simpan BBM", fontWeight = FontWeight.Bold)
       }
     },
   ) {
@@ -848,13 +887,16 @@ fun FuelRecordFormDialog(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       vehicles.forEach { v ->
+        val selected = v.id == selectedVehicleId
         FilterChip(
-          selected = v.id == selectedVehicleId,
+          selected = selected,
           onClick = {
             selectedVehicleId = v.id
             if (initial == null) odometerText = v.currentOdometerKm.toString()
           },
           label = { Text(v.name, maxLines = 1) },
+          colors = retroFilterChipColors(accentColor = palette.primary),
+          border = retroFilterChipBorder(selected = selected, accentColor = palette.primary),
         )
       }
     }
@@ -866,8 +908,9 @@ fun FuelRecordFormDialog(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       relevantPresets.forEach { preset ->
+        val selected = fuelName.equals(preset.name, ignoreCase = true)
         FilterChip(
-          selected = fuelName.equals(preset.name, ignoreCase = true),
+          selected = selected,
           onClick = {
             selectedPresetId = preset.id
             fuelName = preset.name
@@ -882,11 +925,8 @@ fun FuelRecordFormDialog(
             }
           },
           label = { Text(preset.name, maxLines = 1) },
-          colors =
-            FilterChipDefaults.filterChipColors(
-              selectedContainerColor = palette.fuelAccent.copy(alpha = 0.2f),
-              selectedLabelColor = palette.fuelAccent,
-            ),
+          colors = retroFilterChipColors(accentColor = palette.fuelAccent),
+          border = retroFilterChipBorder(selected = selected, accentColor = palette.fuelAccent),
         )
       }
     }
@@ -900,6 +940,27 @@ fun FuelRecordFormDialog(
     ) {
       quickNominals.forEach { nominal ->
         val isChosen = totalCostText == nominal.toString()
+        val chipBg =
+          when {
+            isVintage && isChosen -> VintageColors.AmberAccent
+            isVintage -> VintageColors.WalnutDark.copy(alpha = 0.72f)
+            isChosen -> palette.primary.copy(alpha = 0.18f)
+            else -> palette.surfaceVariant
+          }
+        val chipBorder =
+          when {
+            isVintage && isChosen -> VintageColors.AmberAccent
+            isVintage -> VintageColors.ChromeMid.copy(alpha = 0.50f)
+            isChosen -> palette.primary
+            else -> palette.border
+          }
+        val chipText =
+          when {
+            isVintage && isChosen -> VintageColors.OnAmber
+            isVintage -> VintageColors.IvoryMuted
+            isChosen -> palette.primary
+            else -> palette.textMuted
+          }
         Surface(
           modifier =
             Modifier.minimumInteractiveComponentSize()
@@ -913,17 +974,13 @@ fun FuelRecordFormDialog(
                 errorMsg = null
               },
           shape = RoundedCornerShape(999.dp),
-          color = if (isChosen) palette.primary.copy(alpha = 0.18f) else palette.surfaceVariant,
-          border =
-            BorderStroke(
-              1.dp,
-              if (isChosen) palette.primary else palette.border,
-            ),
+          color = chipBg,
+          border = BorderStroke(1.dp, chipBorder),
         ) {
           Text(
             text = "${nominal / 1000}rb",
             style = MaterialTheme.typography.labelSmall,
-            color = if (isChosen) palette.primary else palette.textMuted,
+            color = chipText,
             fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Medium,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
           )
@@ -936,10 +993,11 @@ fun FuelRecordFormDialog(
     val fuelFocusManager = LocalFocusManager.current
     var showFuelPicker by remember { mutableStateOf(false) }
     var hasTypedFuelQuery by remember { mutableStateOf(false) }
+    val fuelFieldIconAccent = if (isVintage) Color(0xFF1F6E67) else palette.fuelAccent
 
     // Baris 4: Jenis BBM * | Harga / Liter
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = fuelName,
         onValueChange = { typed ->
           fuelName = typed
@@ -952,7 +1010,7 @@ fun FuelRecordFormDialog(
           }
           errorMsg = null
         },
-        label = { Text("Jenis BBM *") },
+        label = "Jenis BBM *",
         singleLine = true,
         trailingIcon = {
           IconButton(
@@ -971,7 +1029,7 @@ fun FuelRecordFormDialog(
                 if (showFuelPicker) Icons.Rounded.KeyboardArrowUp
                 else Icons.Rounded.KeyboardArrowDown,
               contentDescription = "Daftar jenis BBM",
-              tint = palette.fuelAccent,
+              tint = fuelFieldIconAccent,
             )
           }
         },
@@ -985,7 +1043,7 @@ fun FuelRecordFormDialog(
             }
             .testTag("fuel_name_input"),
       )
-      OutlinedTextField(
+      MotoFormTextField(
         value = pricePerLiterText,
         onValueChange = { raw ->
           val clean = raw.filter(Char::isDigit)
@@ -1001,7 +1059,7 @@ fun FuelRecordFormDialog(
             }
           }
         },
-        label = { Text("Harga / L") },
+        label = "Harga / L",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(0.85f),
@@ -1020,12 +1078,22 @@ fun FuelRecordFormDialog(
         trimmedQuery.isNotEmpty() &&
           relevantPresets.any { it.name.equals(trimmedQuery, ignoreCase = true) }
 
+      val dropdownBg = if (isVintage) VintageColors.CreamDial else palette.surfaceVariant
+      val dropdownBorder =
+        if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.85f)
+        else palette.fuelAccent.copy(alpha = 0.45f)
+      val dropdownText = if (isVintage) VintageColors.DialInk else palette.textPrimary
+      val dropdownMuted = if (isVintage) VintageColors.DialRingInk else palette.textMuted
+      val dropdownAccent = if (isVintage) Color(0xFF1F6E67) else palette.fuelAccent
+      val dropdownDivider =
+        if (isVintage) VintageColors.DialRingInk.copy(alpha = 0.25f) else palette.border
+
       Surface(
         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         shape = RoundedCornerShape(14.dp),
-        color = palette.surfaceVariant,
-        border = BorderStroke(1.dp, palette.fuelAccent.copy(alpha = 0.45f)),
-        tonalElevation = 4.dp,
+        color = dropdownBg,
+        border = BorderStroke(1.2.dp, dropdownBorder),
+        tonalElevation = if (isVintage) 0.dp else 4.dp,
       ) {
         Column(
           modifier =
@@ -1045,14 +1113,14 @@ fun FuelRecordFormDialog(
                     fuelFocusManager.clearFocus()
                   }
                   .heightIn(min = 48.dp)
-                  .background(palette.fuelAccent.copy(alpha = 0.14f))
+                  .background(dropdownAccent.copy(alpha = if (isVintage) 0.12f else 0.14f))
                   .padding(horizontal = 12.dp, vertical = 8.dp),
               verticalAlignment = Alignment.CenterVertically,
             ) {
               Icon(
                 imageVector = Icons.Rounded.Add,
                 contentDescription = "Jenis BBM baru",
-                tint = palette.fuelAccent,
+                tint = dropdownAccent,
                 modifier = Modifier.size(18.dp),
               )
               Spacer(modifier = Modifier.width(8.dp))
@@ -1060,18 +1128,18 @@ fun FuelRecordFormDialog(
                 Text(
                   text = "Pakai & simpan \"$trimmedQuery\"",
                   style = MaterialTheme.typography.labelLarge,
-                  color = palette.fuelAccent,
+                  color = dropdownAccent,
                   fontWeight = FontWeight.Bold,
                 )
                 Text(
                   text = "Otomatis ditambahkan ke preset BBM saat Simpan",
                   style = MaterialTheme.typography.labelSmall,
-                  color = palette.textMuted,
+                  color = dropdownMuted,
                 )
               }
             }
             if (filteredFuels.isNotEmpty()) {
-              HorizontalDivider(color = palette.border)
+              HorizontalDivider(color = dropdownDivider)
             }
           }
 
@@ -1098,7 +1166,7 @@ fun FuelRecordFormDialog(
                   }
                   .heightIn(min = 48.dp)
                   .background(
-                    if (isSelected) palette.fuelAccent.copy(alpha = 0.1f)
+                    if (isSelected) dropdownAccent.copy(alpha = if (isVintage) 0.14f else 0.1f)
                     else Color.Transparent
                   )
                   .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -1109,26 +1177,26 @@ fun FuelRecordFormDialog(
                 Text(
                   text = preset.name,
                   style = MaterialTheme.typography.bodyMedium,
-                  color = if (isSelected) palette.fuelAccent else palette.textPrimary,
+                  color = if (isSelected) dropdownAccent else dropdownText,
                   fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 )
                 Text(
                   text = "${Formatters.rupiah(preset.defaultPricePerLiter)}/L",
                   style = MaterialTheme.typography.labelSmall,
-                  color = palette.textMuted,
+                  color = dropdownMuted,
                 )
               }
               if (isSelected) {
                 Icon(
                   imageVector = Icons.Rounded.Check,
                   contentDescription = "Dipilih",
-                  tint = palette.fuelAccent,
+                  tint = dropdownAccent,
                   modifier = Modifier.size(18.dp),
                 )
               }
             }
             if (index < filteredFuels.lastIndex) {
-              HorizontalDivider(color = palette.border.copy(alpha = 0.5f))
+              HorizontalDivider(color = dropdownDivider.copy(alpha = 0.65f))
             }
           }
         }
@@ -1139,7 +1207,7 @@ fun FuelRecordFormDialog(
 
     // Baris 5: Total Bayar (Rp) <-> Volume (Liter) (perhitungan otomatis 2 arah)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = totalCostText,
         onValueChange = { raw ->
           val clean = raw.filter(Char::isDigit)
@@ -1153,12 +1221,12 @@ fun FuelRecordFormDialog(
           }
           errorMsg = null
         },
-        label = { Text("Total Bayar (Rp)") },
+        label = "Total Bayar (Rp)",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1.1f).testTag("fuel_cost_input"),
       )
-      OutlinedTextField(
+      MotoFormTextField(
         value = litersText,
         onValueChange = { raw ->
           val filtered = raw.filter { it.isDigit() || it == '.' || it == ',' }
@@ -1172,7 +1240,7 @@ fun FuelRecordFormDialog(
           }
           errorMsg = null
         },
-        label = { Text("Volume (L)") },
+        label = "Volume (L)",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         singleLine = true,
         modifier = Modifier.weight(0.9f).testTag("fuel_liters_input"),
@@ -1182,14 +1250,21 @@ fun FuelRecordFormDialog(
     Spacer(modifier = Modifier.height(6.dp))
 
     // Baris 6: Odometer (km) | Tanggal Isi BBM
+    val fuelDateBg = if (isVintage) VintageColors.CreamDial else palette.surfaceVariant
+    val fuelDateBorder =
+      if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.85f) else palette.border
+    val fuelDateLabel = if (isVintage) VintageColors.DialRingInk else palette.textMuted
+    val fuelDateValue = if (isVintage) VintageColors.DialInk else palette.textPrimary
+    val fuelDateIcon = if (isVintage) Color(0xFF1F6E67) else palette.fuelAccent
+
     Row(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = odometerText,
         onValueChange = { odometerText = it.filter(Char::isDigit) },
-        label = { Text("Odometer (km)") },
+        label = "Odometer (km)",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1f).testTag("fuel_odo_input"),
@@ -1197,13 +1272,13 @@ fun FuelRecordFormDialog(
       Surface(
         modifier =
           Modifier.weight(1f)
-            .padding(top = 6.dp)
+            .padding(top = if (isVintage) 0.dp else 6.dp)
             .height(56.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(if (isVintage) 12.dp else 8.dp))
             .clickable { showDatePicker = true },
-        color = palette.surfaceVariant,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, palette.border),
+        color = fuelDateBg,
+        shape = RoundedCornerShape(if (isVintage) 12.dp else 8.dp),
+        border = BorderStroke(if (isVintage) 1.2.dp else 1.dp, fuelDateBorder),
       ) {
         Row(
           modifier = Modifier.padding(horizontal = 10.dp),
@@ -1211,18 +1286,19 @@ fun FuelRecordFormDialog(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Column(modifier = Modifier.weight(1f)) {
-            Text("Tanggal", style = MaterialTheme.typography.labelSmall, color = palette.textMuted)
+            Text("Tanggal", style = MaterialTheme.typography.labelSmall, color = fuelDateLabel)
             Text(
               Formatters.dateShort(dateMillis),
               style = MaterialTheme.typography.labelLarge,
-              color = palette.textPrimary,
+              color = fuelDateValue,
+              fontWeight = FontWeight.Bold,
               maxLines = 1,
             )
           }
           Icon(
             Icons.Rounded.CalendarToday,
             contentDescription = "Pilih Tanggal",
-            tint = palette.fuelAccent,
+            tint = fuelDateIcon,
             modifier = Modifier.size(16.dp),
           )
         }
@@ -1233,17 +1309,17 @@ fun FuelRecordFormDialog(
 
     // Baris 7: Nama SPBU (Opsional) | Catatan
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = stationName,
         onValueChange = { stationName = it },
-        label = { Text("Nama SPBU") },
+        label = "Nama SPBU",
         singleLine = true,
         modifier = Modifier.weight(1f),
       )
-      OutlinedTextField(
+      MotoFormTextField(
         value = notes,
         onValueChange = { notes = it },
-        label = { Text("Catatan") },
+        label = "Catatan",
         singleLine = true,
         modifier = Modifier.weight(1f),
       )
@@ -1252,29 +1328,41 @@ fun FuelRecordFormDialog(
     Spacer(modifier = Modifier.height(6.dp))
 
     // Baris 8: Isi Penuh (Full Tank) ringkas 1 baris
-    Row(
+    Surface(
       modifier =
         Modifier.fillMaxWidth()
-          .clip(RoundedCornerShape(10.dp))
-          .background(palette.surfaceVariant)
-          .clickable { isFullTank = !isFullTank }
-          .padding(horizontal = 12.dp, vertical = 4.dp),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+          .clip(RoundedCornerShape(12.dp))
+          .clickable { isFullTank = !isFullTank },
+      shape = RoundedCornerShape(12.dp),
+      color = fuelDateBg,
+      border =
+        if (isVintage) BorderStroke(1.2.dp, VintageColors.ChromeMid.copy(alpha = 0.85f))
+        else null,
     ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = "Isi Penuh (Full Tank)",
-          style = MaterialTheme.typography.labelLarge,
-          color = palette.textPrimary,
-        )
-        Text(
-          text = "Hitung rata-rata km/L lebih akurat",
-          style = MaterialTheme.typography.labelSmall,
-          color = palette.textMuted,
+      Row(
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = "Isi Penuh (Full Tank)",
+            style = MaterialTheme.typography.labelLarge,
+            color = fuelDateValue,
+            fontWeight = FontWeight.SemiBold,
+          )
+          Text(
+            text = "Hitung rata-rata km/L lebih akurat",
+            style = MaterialTheme.typography.labelSmall,
+            color = fuelDateLabel,
+          )
+        }
+        Switch(
+          checked = isFullTank,
+          onCheckedChange = { isFullTank = it },
+          colors = retroSwitchColors(),
         )
       }
-      Switch(checked = isFullTank, onCheckedChange = { isFullTank = it })
     }
 
     if (errorMsg != null) {
@@ -1284,23 +1372,11 @@ fun FuelRecordFormDialog(
   }
 
   if (showDatePicker) {
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = dateMillis)
-    DatePickerDialog(
-      onDismissRequest = { showDatePicker = false },
-      confirmButton = {
-        TextButton(
-          onClick = {
-            pickerState.selectedDateMillis?.let { dateMillis = it }
-            showDatePicker = false
-          }
-        ) {
-          Text("Pilih")
-        }
-      },
-      dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Batal") } },
-    ) {
-      DatePicker(state = pickerState)
-    }
+    MotoDatePickerDialog(
+      initialDateMillis = dateMillis,
+      onDismiss = { showDatePicker = false },
+      onConfirm = { dateMillis = it },
+    )
   }
 }
 
@@ -1316,10 +1392,14 @@ fun ImeSafeFullDialog(
   bottomActions: @Composable androidx.compose.foundation.layout.RowScope.(closeThen: (() -> Unit) -> Unit) -> Unit,
   content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
 
   FloatingModalPortal(onDismissRequest = onDismiss) { closeThen ->
     FloatingModalSurface {
+      val palette = LocalMotoPalette.current
+      val dividerColor =
+        if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.55f) else palette.border
+
       Column(modifier = Modifier.fillMaxWidth()) {
         Row(
           modifier =
@@ -1341,7 +1421,7 @@ fun ImeSafeFullDialog(
             Icon(Icons.Rounded.Close, contentDescription = "Tutup", tint = palette.textMuted)
           }
         }
-        HorizontalDivider(color = palette.border)
+        HorizontalDivider(color = dividerColor, thickness = if (isVintage) 1.dp else 0.75.dp)
 
         Column(
           modifier =
@@ -1351,7 +1431,7 @@ fun ImeSafeFullDialog(
           content = content,
         )
 
-        HorizontalDivider(color = palette.border)
+        HorizontalDivider(color = dividerColor, thickness = if (isVintage) 1.dp else 0.75.dp)
         Row(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
           verticalAlignment = Alignment.CenterVertically,

@@ -61,34 +61,12 @@ import com.example.data.repository.MonthlyExpensePoint
 import com.example.data.repository.ServiceEstimateItem
 import com.example.data.repository.ServiceUrgency
 import com.example.data.repository.VehicleSummary
+import com.example.ui.theme.VintageColors
 import com.example.ui.util.Formatters
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
-
-private object VintageColors {
-  val WalnutDark = Color(0xFF281209)
-  val WalnutMid = Color(0xFF562814)
-  val WalnutLight = Color(0xFF7A3B1C)
-  val WalnutSeam = Color(0xFF190A04)
-
-  val CreamDial = Color(0xFFF3E7CE)
-  val CreamDialEdge = Color(0xFFDFCEAC)
-  val DialInk = Color(0xFF2B170C)
-  val DialRingInk = Color(0xFF7C5A3C)
-
-  val ChromeBright = Color(0xFFF2F5F8)
-  val ChromeMid = Color(0xFF9AA1AA)
-  val ChromeDark = Color(0xFF4D535B)
-
-  val IvoryText = Color(0xFFF7EBD5)
-  val IvoryMuted = Color(0xFFD6BC97)
-  val AmberAccent = Color(0xFFF4A24E)
-  val VintageRed = Color(0xFFC8432E)
-  val VintageTeal = Color(0xFF5AB8B0)
-  val VintageGreen = Color(0xFF56A868)
-}
 
 @Composable
 fun VintageChromeDashboard(

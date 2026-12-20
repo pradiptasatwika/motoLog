@@ -53,8 +53,16 @@ import com.example.data.local.ServicePresetEntity
 import com.example.ui.components.FloatingModalPortal
 import com.example.ui.components.FloatingModalSurface
 import com.example.ui.theme.AccentColorSwatches
+import com.example.ui.theme.LocalIsVintageChrome
 import com.example.ui.theme.LocalMotoPalette
+import com.example.ui.theme.MotoFormTextField
+import com.example.ui.theme.VintageColors
+import com.example.ui.theme.VintageWalnutPalette
 import com.example.ui.theme.parseHexColorOrNull
+import com.example.ui.theme.retroFilterChipBorder
+import com.example.ui.theme.retroFilterChipColors
+import com.example.ui.theme.retroOutlinedButtonBorder
+import com.example.ui.theme.retroOutlinedButtonColors
 import com.example.ui.util.Formatters
 
 @Composable
@@ -64,7 +72,8 @@ fun ServicePresetsManagerDialog(
   onDeletePreset: (ServicePresetEntity) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var editingPreset by remember { mutableStateOf<ServicePresetEntity?>(null) }
   var showEditor by remember { mutableStateOf(false) }
 
@@ -74,6 +83,8 @@ fun ServicePresetsManagerDialog(
     bottomActions = { closeThen ->
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Tutup")
@@ -89,7 +100,7 @@ fun ServicePresetsManagerDialog(
       ) {
         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(6.dp))
-        Text("Preset Baru")
+        Text("Preset Baru", fontWeight = FontWeight.Bold)
       }
     },
   ) {
@@ -100,12 +111,20 @@ fun ServicePresetsManagerDialog(
     )
     Spacer(modifier = Modifier.height(10.dp))
 
+    val cardBg = if (isVintage) VintageColors.CreamDial else palette.surfaceVariant
+    val cardBorder =
+      if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.85f) else palette.border
+    val cardText = if (isVintage) VintageColors.DialInk else palette.textPrimary
+    val cardMuted = if (isVintage) VintageColors.DialRingInk else palette.textMuted
+    val cardEditTint = if (isVintage) VintageColors.WalnutMid else palette.primary
+    val cardDeleteTint = if (isVintage) VintageColors.VintageRed else palette.dangerColor
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       presets.forEach { preset ->
         Surface(
           shape = RoundedCornerShape(14.dp),
-          color = palette.surfaceVariant,
-          border = BorderStroke(1.dp, palette.border),
+          color = cardBg,
+          border = BorderStroke(if (isVintage) 1.2.dp else 1.dp, cardBorder),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Row(
@@ -114,11 +133,11 @@ fun ServicePresetsManagerDialog(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Column(modifier = Modifier.weight(1f)) {
-              Text(preset.name, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary)
+              Text(preset.name, style = MaterialTheme.typography.titleSmall, color = cardText, fontWeight = FontWeight.Bold)
               Text(
                 text = "${preset.targetType} • ${Formatters.km(preset.intervalKm)} / ${preset.intervalDays} hari",
                 style = MaterialTheme.typography.labelSmall,
-                color = palette.textMuted,
+                color = cardMuted,
               )
             }
             Row {
@@ -129,13 +148,13 @@ fun ServicePresetsManagerDialog(
                 },
                 modifier = Modifier.minimumInteractiveComponentSize(),
               ) {
-                Icon(Icons.Rounded.Edit, contentDescription = "Edit Preset", tint = palette.primary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Edit, contentDescription = "Edit Preset", tint = cardEditTint, modifier = Modifier.size(18.dp))
               }
               IconButton(
                 onClick = { onDeletePreset(preset) },
                 modifier = Modifier.minimumInteractiveComponentSize(),
               ) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus Preset", tint = palette.dangerColor, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus Preset", tint = cardDeleteTint, modifier = Modifier.size(18.dp))
               }
             }
           }
@@ -162,7 +181,8 @@ private fun ServicePresetEditorDialog(
   onDismiss: () -> Unit,
   onSave: (ServicePresetEntity) -> Unit,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var name by remember { mutableStateOf(initial?.name ?: "") }
   var targetType by remember { mutableStateOf(initial?.targetType ?: "ALL") }
   var intervalKmText by remember { mutableStateOf((initial?.intervalKm ?: 3000).toString()) }
@@ -174,6 +194,8 @@ private fun ServicePresetEditorDialog(
     bottomActions = { closeThen ->
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Batal")
@@ -197,16 +219,17 @@ private fun ServicePresetEditorDialog(
             }
           }
         },
+        colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.onPrimary),
         modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
       ) {
-        Text("Simpan Preset")
+        Text("Simpan Preset", fontWeight = FontWeight.Bold)
       }
     },
   ) {
-    OutlinedTextField(
+    MotoFormTextField(
       value = name,
       onValueChange = { name = it },
-      label = { Text("Nama Kategori Servis *") },
+      label = "Nama Kategori Servis *",
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
@@ -214,23 +237,30 @@ private fun ServicePresetEditorDialog(
     Text("Berlaku Untuk", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       listOf("ALL" to "Semua", "MOTOR" to "Motor", "MOBIL" to "Mobil").forEach { (key, label) ->
-        FilterChip(selected = targetType == key, onClick = { targetType = key }, label = { Text(label) })
+        val selected = targetType == key
+        FilterChip(
+          selected = selected,
+          onClick = { targetType = key },
+          label = { Text(label) },
+          colors = retroFilterChipColors(accentColor = palette.primary),
+          border = retroFilterChipBorder(selected = selected, accentColor = palette.primary),
+        )
       }
     }
     Spacer(modifier = Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      OutlinedTextField(
+      MotoFormTextField(
         value = intervalKmText,
         onValueChange = { intervalKmText = it.filter(Char::isDigit) },
-        label = { Text("Interval km") },
+        label = "Interval km",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1f),
       )
-      OutlinedTextField(
+      MotoFormTextField(
         value = intervalDaysText,
         onValueChange = { intervalDaysText = it.filter(Char::isDigit) },
-        label = { Text("Interval Hari") },
+        label = "Interval Hari",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
         modifier = Modifier.weight(1f),
@@ -246,7 +276,8 @@ fun FuelPresetsManagerDialog(
   onDeletePreset: (FuelPresetEntity) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var editingPreset by remember { mutableStateOf<FuelPresetEntity?>(null) }
   var showEditor by remember { mutableStateOf(false) }
 
@@ -256,6 +287,8 @@ fun FuelPresetsManagerDialog(
     bottomActions = { closeThen ->
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Tutup")
@@ -271,7 +304,7 @@ fun FuelPresetsManagerDialog(
       ) {
         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(6.dp))
-        Text("BBM Baru")
+        Text("BBM Baru", fontWeight = FontWeight.Bold)
       }
     },
   ) {
@@ -282,13 +315,21 @@ fun FuelPresetsManagerDialog(
     )
     Spacer(modifier = Modifier.height(10.dp))
 
+    val cardBg = if (isVintage) VintageColors.CreamDial else palette.surfaceVariant
+    val cardBorder =
+      if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.85f) else palette.border
+    val cardText = if (isVintage) VintageColors.DialInk else palette.textPrimary
+    val cardMuted = if (isVintage) VintageColors.DialRingInk else palette.textMuted
+    val cardEditTint = if (isVintage) VintageColors.WalnutMid else palette.fuelAccent
+    val cardDeleteTint = if (isVintage) VintageColors.VintageRed else palette.dangerColor
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       presets.forEach { preset ->
         val badgeColor = parseHexColorOrNull(preset.badgeColorHex) ?: palette.fuelAccent
         Surface(
           shape = RoundedCornerShape(14.dp),
-          color = palette.surfaceVariant,
-          border = BorderStroke(1.dp, palette.border),
+          color = cardBg,
+          border = BorderStroke(if (isVintage) 1.2.dp else 1.dp, cardBorder),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Row(
@@ -300,11 +341,11 @@ fun FuelPresetsManagerDialog(
               Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(badgeColor))
               Spacer(modifier = Modifier.width(10.dp))
               Column {
-                Text(preset.name, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary)
+                Text(preset.name, style = MaterialTheme.typography.titleSmall, color = cardText, fontWeight = FontWeight.Bold)
                 Text(
                   text = "${preset.targetType} • ${Formatters.rupiah(preset.defaultPricePerLiter)}/L",
                   style = MaterialTheme.typography.labelSmall,
-                  color = palette.textMuted,
+                  color = cardMuted,
                 )
               }
             }
@@ -316,13 +357,13 @@ fun FuelPresetsManagerDialog(
                 },
                 modifier = Modifier.minimumInteractiveComponentSize(),
               ) {
-                Icon(Icons.Rounded.Edit, contentDescription = "Edit BBM", tint = palette.fuelAccent, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Edit, contentDescription = "Edit BBM", tint = cardEditTint, modifier = Modifier.size(18.dp))
               }
               IconButton(
                 onClick = { onDeletePreset(preset) },
                 modifier = Modifier.minimumInteractiveComponentSize(),
               ) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus BBM", tint = palette.dangerColor, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus BBM", tint = cardDeleteTint, modifier = Modifier.size(18.dp))
               }
             }
           }
@@ -349,7 +390,8 @@ private fun FuelPresetEditorDialog(
   onDismiss: () -> Unit,
   onSave: (FuelPresetEntity) -> Unit,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var name by remember { mutableStateOf(initial?.name ?: "") }
   var targetType by remember { mutableStateOf(initial?.targetType ?: "ALL") }
   var priceText by remember { mutableStateOf((initial?.defaultPricePerLiter ?: 10000.0).toLong().toString()) }
@@ -361,6 +403,8 @@ private fun FuelPresetEditorDialog(
     bottomActions = { closeThen ->
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Batal")
@@ -383,24 +427,25 @@ private fun FuelPresetEditorDialog(
             }
           }
         },
+        colors = ButtonDefaults.buttonColors(containerColor = palette.fuelAccent, contentColor = palette.onSecondary),
         modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
       ) {
-        Text("Simpan BBM")
+        Text("Simpan BBM", fontWeight = FontWeight.Bold)
       }
     },
   ) {
-    OutlinedTextField(
+    MotoFormTextField(
       value = name,
       onValueChange = { name = it },
-      label = { Text("Nama BBM *") },
+      label = "Nama BBM *",
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = priceText,
       onValueChange = { priceText = it.filter(Char::isDigit) },
-      label = { Text("Harga Default / Liter (Rp)") },
+      label = "Harga Default / Liter (Rp)",
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
@@ -409,7 +454,14 @@ private fun FuelPresetEditorDialog(
     Text("Berlaku Untuk", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       listOf("ALL" to "Semua", "MOTOR" to "Motor", "MOBIL" to "Mobil").forEach { (key, label) ->
-        FilterChip(selected = targetType == key, onClick = { targetType = key }, label = { Text(label) })
+        val selected = targetType == key
+        FilterChip(
+          selected = selected,
+          onClick = { targetType = key },
+          label = { Text(label) },
+          colors = retroFilterChipColors(accentColor = palette.fuelAccent),
+          border = retroFilterChipBorder(selected = selected, accentColor = palette.fuelAccent),
+        )
       }
     }
     Spacer(modifier = Modifier.height(10.dp))
@@ -421,10 +473,19 @@ private fun FuelPresetEditorDialog(
         val selected = badgeHex.equals(swatch.hex, ignoreCase = true)
         Box(
           modifier =
-            Modifier.size(34.dp)
+            Modifier.minimumInteractiveComponentSize()
+              .size(34.dp)
               .clip(CircleShape)
               .background(swatch.color)
-              .border(if (selected) 3.dp else 1.dp, if (selected) palette.textPrimary else palette.border, CircleShape)
+              .border(
+                if (selected) 3.dp else 1.2.dp,
+                if (selected) {
+                  if (isVintage) VintageColors.IvoryText else palette.textPrimary
+                } else {
+                  if (isVintage) VintageColors.ChromeMid.copy(alpha = 0.7f) else palette.border
+                },
+                CircleShape,
+              )
               .clickable { badgeHex = swatch.hex }
         )
       }
@@ -438,7 +499,8 @@ fun GitHubRepoConfigDialog(
   onSave: (String) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  val palette = LocalMotoPalette.current
+  val isVintage = LocalIsVintageChrome.current
+  val palette = if (isVintage) VintageWalnutPalette else LocalMotoPalette.current
   var repoInput by remember { mutableStateOf(currentRepo) }
 
   ImeSafeFullDialog(
@@ -447,6 +509,8 @@ fun GitHubRepoConfigDialog(
     bottomActions = { closeThen ->
       OutlinedButton(
         onClick = { closeThen(onDismiss) },
+        colors = retroOutlinedButtonColors(),
+        border = retroOutlinedButtonBorder(),
         modifier = Modifier.weight(1f).minimumInteractiveComponentSize(),
       ) {
         Text("Batal")
@@ -457,7 +521,7 @@ fun GitHubRepoConfigDialog(
         colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.onPrimary),
         modifier = Modifier.weight(1.3f).minimumInteractiveComponentSize(),
       ) {
-        Text("Simpan Repo")
+        Text("Simpan Repo", fontWeight = FontWeight.Bold)
       }
     },
   ) {
@@ -467,11 +531,11 @@ fun GitHubRepoConfigDialog(
       color = palette.textMuted,
     )
     Spacer(modifier = Modifier.height(10.dp))
-    OutlinedTextField(
+    MotoFormTextField(
       value = repoInput,
       onValueChange = { repoInput = it },
-      label = { Text("Repositori GitHub") },
-      placeholder = { Text("contoh: ekofebri/motolog") },
+      label = "Repositori GitHub",
+      placeholder = "contoh: ekofebri/motolog",
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )
@@ -480,9 +544,9 @@ fun GitHubRepoConfigDialog(
 
 @Composable
 fun AppChangelogDialog(onDismiss: () -> Unit) {
-  val palette = LocalMotoPalette.current
   FloatingModalPortal(onDismissRequest = onDismiss) { closeThen ->
     FloatingModalSurface {
+      val palette = LocalMotoPalette.current
       Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
         Text(
           text = "MotoLog v${BuildConfig.VERSION_NAME}",
@@ -497,12 +561,18 @@ fun AppChangelogDialog(onDismiss: () -> Unit) {
           modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Text("What's New (v1.1):", style = MaterialTheme.typography.titleSmall, color = palette.primary)
-          Text("• Widget Home Screen \"Asymmetric Floating Elements\" transparan dengan ilustrasi vektor 3/4 Motor & Mobil", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Widget responsif (2×1, 4×2, 4×3+), Material 3 Dynamic Color, ganti cepat kendaraan & sinkron otomatis", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Tombol kapsul melayang + BBM & + Servis langsung membuka form input dari Home Screen", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Menu Pengaturan kipas radial dengan panel kertas lipat 3D & dukungan restore backup JSON versi lama", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Perbaikan posisi kartu Tutorial Interaktif agar tidak lagi tumpang tindih dengan grafik & navigasi bawah", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("What's New (v1.2):", style = MaterialTheme.typography.titleSmall, color = palette.primary)
+          Text("• Tema Klasik Retro kini menyatu penuh ke seluruh form edit, pengelola preset, dan pemilih tanggal (panel kayu walnut, bezel krom, & dial krem)", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Perbaikan kontras dua lapis pada seluruh dialog melayang saat template Klasik Retro aktif", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Peningkatan widget ukuran kecil/meninggi (2×2 & 2×3) serta tombol ganti kendaraan mandiri langsung di widget", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+
+          Spacer(modifier = Modifier.height(8.dp))
+          Text("Riwayat v1.1:", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
+          Text("• Widget Home Screen \"Asymmetric Floating Elements\" transparan dengan ilustrasi vektor 3/4 Motor & Mobil", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Widget responsif (2×1, 4×2, 4×3+), Material 3 Dynamic Color, ganti cepat kendaraan & sinkron otomatis", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Tombol kapsul melayang + BBM & + Servis langsung membuka form input dari Home Screen", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Menu Pengaturan kipas radial dengan panel kertas lipat 3D & dukungan restore backup JSON versi lama", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Perbaikan posisi kartu Tutorial Interaktif agar tidak lagi tumpang tindih dengan grafik & navigasi bawah", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
 
           Spacer(modifier = Modifier.height(8.dp))
           Text("Riwayat v1.0:", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)

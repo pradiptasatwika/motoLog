@@ -73,7 +73,6 @@ fun GitHubUpdateDialog(
   onDismiss: () -> Unit,
 ) {
   if (phase is UpdatePhase.Idle) return
-  val palette = LocalMotoPalette.current
 
   val isDismissable = phase !is UpdatePhase.Downloading && phase !is UpdatePhase.Verifying
 
@@ -83,6 +82,7 @@ fun GitHubUpdateDialog(
     dismissOnClickOutside = isDismissable,
   ) { closeThen ->
     FloatingModalSurface {
+      val palette = LocalMotoPalette.current
       Column(
         modifier = Modifier.padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
