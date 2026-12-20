@@ -37,51 +37,85 @@ object MotoLogWidgetIntents {
           Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
   }
+
+  fun createQuickInputIntent(
+    context: Context,
+    widgetAction: String,
+    vehicleId: Long,
+  ): Intent {
+    return Intent(context, WidgetQuickInputActivity::class.java).apply {
+      action = widgetAction
+      data = Uri.parse("motolog://quickinput/$widgetAction/$vehicleId")
+      putExtra(EXTRA_WIDGET_ACTION, widgetAction)
+      putExtra(EXTRA_VEHICLE_ID, vehicleId)
+      flags =
+        Intent.FLAG_ACTIVITY_NEW_TASK or
+          Intent.FLAG_ACTIVITY_CLEAR_TOP or
+          Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+    }
+  }
 }
 
 /**
  * Cycles the displayed vehicle ONLY for the tapped widget instance (stored in
  * PreferencesGlanceStateDefinition) without mutating the app's active selected vehicle.
  */
+private suspend fun cycleWidgetVehicle(
+  context: Context,
+  glanceId: GlanceId,
+) {
+  val appContext = context.applicationContext
+  val dao = MotoLogDatabase.getInstance(appContext).motoLogDao()
+  val prefsRepo = UserPreferencesRepository(appContext)
+
+  val vehicles =
+    dao.getAllVehiclesOnce().sortedWith(compareBy({ it.createdAt }, { it.id }))
+  if (vehicles.isEmpty()) return
+
+  val currentWidgetPrefs =
+    getAppWidgetState(appContext, PreferencesGlanceStateDefinition, glanceId)
+  val widgetOverrideId = currentWidgetPrefs[MotoLogGlanceWidget.KEY_WIDGET_VEHICLE_ID] ?: -1L
+  val appSelectedId = prefsRepo.preferencesFlow.first().selectedVehicleId
+
+  val currentlyDisplayedVehicle =
+    vehicles.firstOrNull { it.id == widgetOverrideId }
+      ?: vehicles.firstOrNull { it.id == appSelectedId }
+      ?: vehicles.first()
+
+  val currentIndex = vehicles.indexOfFirst { it.id == currentlyDisplayedVehicle.id }
+  val nextVehicle =
+    if (vehicles.size > 1) {
+      val nextIndex = if (currentIndex == -1) 1 else (currentIndex + 1) % vehicles.size
+      vehicles[nextIndex]
+    } else {
+      currentlyDisplayedVehicle
+    }
+
+  updateAppWidgetState(appContext, glanceId) { prefs ->
+    prefs[MotoLogGlanceWidget.KEY_WIDGET_VEHICLE_ID] = nextVehicle.id
+    prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] =
+      (prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] ?: 0) + 1
+  }
+}
+
 class SwitchVehicleActionCallback : ActionCallback {
   override suspend fun onAction(
     context: Context,
     glanceId: GlanceId,
     parameters: ActionParameters,
   ) {
-    val appContext = context.applicationContext
-    val dao = MotoLogDatabase.getInstance(appContext).motoLogDao()
-    val prefsRepo = UserPreferencesRepository(appContext)
+    cycleWidgetVehicle(context, glanceId)
+    MotoLogGlanceWidget().update(context.applicationContext, glanceId)
+  }
+}
 
-    val vehicles =
-      dao.getAllVehiclesOnce().sortedWith(compareBy({ it.createdAt }, { it.id }))
-    if (vehicles.isEmpty()) return
-
-    val currentWidgetPrefs =
-      getAppWidgetState(appContext, PreferencesGlanceStateDefinition, glanceId)
-    val widgetOverrideId = currentWidgetPrefs[MotoLogGlanceWidget.KEY_WIDGET_VEHICLE_ID] ?: -1L
-    val appSelectedId = prefsRepo.preferencesFlow.first().selectedVehicleId
-
-    val currentlyDisplayedVehicle =
-      vehicles.firstOrNull { it.id == widgetOverrideId }
-        ?: vehicles.firstOrNull { it.id == appSelectedId }
-        ?: vehicles.first()
-
-    val currentIndex = vehicles.indexOfFirst { it.id == currentlyDisplayedVehicle.id }
-    val nextVehicle =
-      if (vehicles.size > 1) {
-        val nextIndex = if (currentIndex == -1) 1 else (currentIndex + 1) % vehicles.size
-        vehicles[nextIndex]
-      } else {
-        currentlyDisplayedVehicle
-      }
-
-    updateAppWidgetState(appContext, glanceId) { prefs ->
-      prefs[MotoLogGlanceWidget.KEY_WIDGET_VEHICLE_ID] = nextVehicle.id
-      prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] =
-        (prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] ?: 0) + 1
-    }
-
-    MotoLogGlanceWidget().update(appContext, glanceId)
+class SwitchVintageDialVehicleActionCallback : ActionCallback {
+  override suspend fun onAction(
+    context: Context,
+    glanceId: GlanceId,
+    parameters: ActionParameters,
+  ) {
+    cycleWidgetVehicle(context, glanceId)
+    VintageDialGlanceWidget().update(context.applicationContext, glanceId)
   }
 }

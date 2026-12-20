@@ -10,6 +10,8 @@
     <string name="cd_add_fuel">Catat BBM</string>
     <string name="widget_name">MotoLog Status</string>
     <string name="widget_description">Pantau estimasi servis, konsumsi BBM, dan catat cepat langsung dari Home Screen.</string>
+    <string name="widget_vintage_dial_name">MotoLog • Dial Retro</string>
+    <string name="widget_vintage_dial_description">Widget lingkaran dial speedometer klasik (kayu walnut, dial krem &amp; bezel krom) tanpa bingkai kotak.</string>
     <string name="cd_widget_vehicle_illustration">Ilustrasi kendaraan MotoLog</string>
     <string name="cd_widget_switch_vehicle">Ganti kendaraan aktif</string>
 </resources>

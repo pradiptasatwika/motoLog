@@ -2,6 +2,13 @@
 
 Semua perubahan penting pada aplikasi **MotoLog** dicatat di dokumen ini.
 
+## [1.3] - 2026-12-20
+
+### What's New
+- **Widget Lingkaran "MotoLog • Dial Retro"**: Model widget kedua berbentuk speedometer analog klasik (bezel krom, cincin kayu walnut, muka dial krem, jarum merah, busur indikator servis adaptif, serta drum odometer mekanis 6 digit) yang tersedia terpisah di daftar Widget HP tanpa bingkai kotak.
+- **Panel Mengambang Cepat 80% Transparan dari Widget**: Mengetuk tombol `+ BBM` atau `+ Servis` pada kedua widget (`MotoLog Status` dan `MotoLog • Dial Retro`) kini langsung memunculkan panel input ringkas sekali layar semi-transparan 80% di atas Home Screen tanpa membuka aplikasi penuh.
+- **Sinkronisasi Tema & Data Otomatis**: Panel mengambang otomatis mengikuti tema aktif aplikasi (termasuk Klasik Retro), menyimpan langsung ke database lokal beserta pemicu auto-backup, menyegarkan kedua widget otomatis, dan menutup kembali mulus ke layar utama.
+
 ## [1.2] - 2026-12-19
 
 ### What's New

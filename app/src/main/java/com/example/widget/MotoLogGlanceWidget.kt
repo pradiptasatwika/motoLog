@@ -151,13 +151,13 @@ private fun AsymmetricFloatingLayout(
       vehicleId = state.vehicleId,
     )
   val addFuelIntent =
-    MotoLogWidgetIntents.createLaunchIntent(
+    MotoLogWidgetIntents.createQuickInputIntent(
       context = context,
       widgetAction = MotoLogWidgetIntents.ACTION_ADD_FUEL,
       vehicleId = state.vehicleId,
     )
   val addServiceIntent =
-    MotoLogWidgetIntents.createLaunchIntent(
+    MotoLogWidgetIntents.createQuickInputIntent(
       context = context,
       widgetAction = MotoLogWidgetIntents.ACTION_ADD_SERVICE,
       vehicleId = state.vehicleId,
@@ -410,13 +410,13 @@ private fun CompactVerticalLayout(
       vehicleId = state.vehicleId,
     )
   val addFuelIntent =
-    MotoLogWidgetIntents.createLaunchIntent(
+    MotoLogWidgetIntents.createQuickInputIntent(
       context = context,
       widgetAction = MotoLogWidgetIntents.ACTION_ADD_FUEL,
       vehicleId = state.vehicleId,
     )
   val addServiceIntent =
-    MotoLogWidgetIntents.createLaunchIntent(
+    MotoLogWidgetIntents.createQuickInputIntent(
       context = context,
       widgetAction = MotoLogWidgetIntents.ACTION_ADD_SERVICE,
       vehicleId = state.vehicleId,
@@ -648,13 +648,13 @@ private fun CompactBarLayout(
       vehicleId = state.vehicleId,
     )
   val addFuelIntent =
-    MotoLogWidgetIntents.createLaunchIntent(
+    MotoLogWidgetIntents.createQuickInputIntent(
       context = context,
       widgetAction = MotoLogWidgetIntents.ACTION_ADD_FUEL,
       vehicleId = state.vehicleId,
     )
   val addServiceIntent =
-    MotoLogWidgetIntents.createLaunchIntent(
+    MotoLogWidgetIntents.createQuickInputIntent(
       context = context,
       widgetAction = MotoLogWidgetIntents.ACTION_ADD_SERVICE,
       vehicleId = state.vehicleId,

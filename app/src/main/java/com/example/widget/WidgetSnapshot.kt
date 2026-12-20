@@ -37,9 +37,11 @@ data class MotoLogWidgetState(
   val vehicleName: String = "Belum ada kendaraan",
   val vehicleType: String = "MOTOR",
   val plateNumber: String = "Ketuk untuk mulai",
+  val odometerKm: Int = 0,
   val odometerText: String = "0 km",
   val kpiTitle: String = "Estimasi Servis",
   val kpiValueText: String = "Belum ada catatan",
+  val shortKpiText: String = "--",
   val kpiSubText: String = "Catat servis untuk pantau jadwal",
   val progressFraction: Float = 0f,
   val urgency: ServiceUrgency = ServiceUrgency.SAFE,
@@ -147,6 +149,16 @@ object WidgetStateLoader {
         )
       }
 
+    val shortKpiText =
+      if (urgent != null) {
+        when {
+          urgent.remainingKm <= 0 -> "Terlewat"
+          else -> "${Formatters.km(urgent.remainingKm)}"
+        }
+      } else {
+        "Belum ada"
+      }
+
     return MotoLogWidgetState(
       hasVehicle = true,
       vehiclesCount = raw.vehicles.size,
@@ -154,9 +166,11 @@ object WidgetStateLoader {
       vehicleName = activeVehicle.name,
       vehicleType = activeVehicle.type,
       plateNumber = activeVehicle.plateNumber.ifBlank { activeVehicle.brandModel },
+      odometerKm = activeVehicle.currentOdometerKm,
       odometerText = Formatters.km(activeVehicle.currentOdometerKm),
       kpiTitle = kpiTitle,
       kpiValueText = kpiValueText,
+      shortKpiText = shortKpiText,
       kpiSubText = kpiSubText,
       progressFraction = urgent?.progressFraction?.coerceIn(0f, 1f) ?: 0f,
       urgency = urgent?.urgency ?: ServiceUrgency.SAFE,
@@ -173,15 +187,26 @@ object WidgetSyncManager {
   suspend fun refreshAll(context: Context) {
     runCatching {
       val appContext = context.applicationContext
-      val widget = MotoLogGlanceWidget()
-      val glanceIds =
-        GlanceAppWidgetManager(appContext).getGlanceIds(MotoLogGlanceWidget::class.java)
-      for (glanceId in glanceIds) {
+      val manager = GlanceAppWidgetManager(appContext)
+
+      val statusWidget = MotoLogGlanceWidget()
+      val statusIds = manager.getGlanceIds(MotoLogGlanceWidget::class.java)
+      for (glanceId in statusIds) {
         updateAppWidgetState(appContext, glanceId) { prefs ->
           prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] =
             (prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] ?: 0) + 1
         }
-        widget.update(appContext, glanceId)
+        statusWidget.update(appContext, glanceId)
+      }
+
+      val dialWidget = VintageDialGlanceWidget()
+      val dialIds = manager.getGlanceIds(VintageDialGlanceWidget::class.java)
+      for (glanceId in dialIds) {
+        updateAppWidgetState(appContext, glanceId) { prefs ->
+          prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] =
+            (prefs[MotoLogGlanceWidget.KEY_WIDGET_REVISION] ?: 0) + 1
+        }
+        dialWidget.update(appContext, glanceId)
       }
     }.onFailure { err ->
       Log.w("WidgetSyncManager", "Failed to update MotoLog widgets", err)

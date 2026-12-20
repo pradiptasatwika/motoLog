@@ -29,6 +29,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".widget.WidgetQuickInputActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MotoLog.FloatingPanel"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -57,6 +66,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/motolog_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.VintageDialGlanceWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_vintage_dial_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/motolog_vintage_dial_widget_info" />
         </receiver>
     </application>
 

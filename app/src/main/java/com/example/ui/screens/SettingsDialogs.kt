@@ -561,10 +561,16 @@ fun AppChangelogDialog(onDismiss: () -> Unit) {
           modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Text("What's New (v1.2):", style = MaterialTheme.typography.titleSmall, color = palette.primary)
-          Text("• Tema Klasik Retro kini menyatu penuh ke seluruh form edit, pengelola preset, dan pemilih tanggal (panel kayu walnut, bezel krom, & dial krem)", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Perbaikan kontras dua lapis pada seluruh dialog melayang saat template Klasik Retro aktif", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Peningkatan widget ukuran kecil/meninggi (2×2 & 2×3) serta tombol ganti kendaraan mandiri langsung di widget", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("What's New (v1.3):", style = MaterialTheme.typography.titleSmall, color = palette.primary)
+          Text("• Widget baru \"MotoLog • Dial Retro\" berbentuk lingkaran speedometer klasik (bezel krom, cincin kayu walnut, dial krem & drum odometer mekanis)", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Panel mengambang cepat semi-transparan 80% saat menekan + BBM / + Servis di kedua widget tanpa membuka aplikasi penuh", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Panel mengambang otomatis mengikuti tema aktif aplikasi (termasuk Klasik Retro) dan langsung menyinkronkan kedua widget", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+
+          Spacer(modifier = Modifier.height(8.dp))
+          Text("Riwayat v1.2:", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
+          Text("• Tema Klasik Retro kini menyatu penuh ke seluruh form edit, pengelola preset, dan pemilih tanggal (panel kayu walnut, bezel krom, & dial krem)", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Perbaikan kontras dua lapis pada seluruh dialog melayang saat template Klasik Retro aktif", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Peningkatan widget ukuran kecil/meninggi (2×2 & 2×3) serta tombol ganti kendaraan mandiri langsung di widget", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
 
           Spacer(modifier = Modifier.height(8.dp))
           Text("Riwayat v1.1:", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)

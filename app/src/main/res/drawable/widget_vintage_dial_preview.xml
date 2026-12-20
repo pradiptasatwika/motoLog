@@ -1,0 +1,77 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <!-- Subtle shadow -->
+    <path
+        android:fillColor="#44000000"
+        android:pathData="M80,14 A68,68 0 1,1 79.9,14 Z" />
+    <!-- Outer chrome bezel -->
+    <path
+        android:fillColor="#FFCFD6DE"
+        android:pathData="M80,10 A68,68 0 1,1 79.9,10 Z" />
+    <path
+        android:fillColor="#FF7B838D"
+        android:pathData="M80,14 A64,64 0 1,1 79.9,14 Z" />
+    <!-- Walnut wood inner collar -->
+    <path
+        android:fillColor="#FF562814"
+        android:pathData="M80,17 A61,61 0 1,1 79.9,17 Z" />
+    <!-- Cream dial face -->
+    <path
+        android:fillColor="#FFF3E7CE"
+        android:pathData="M80,22 A56,56 0 1,1 79.9,22 Z" />
+    <!-- Concentric vintage ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#446B4C32"
+        android:strokeWidth="1.2"
+        android:pathData="M80,30 A48,48 0 1,1 79.9,30 Z" />
+    <!-- Green & amber & red arc hint -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FF56A868"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M43,104 A44,44 0 0,1 102,38" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFF4A24E"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M102,38 A44,44 0 0,1 122,68" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFC8432E"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M122,68 A44,44 0 0,1 117,104" />
+    <!-- Needle -->
+    <path
+        android:fillColor="#FFC8432E"
+        android:pathData="M78,80 L110,50 L82,83 Z" />
+    <path
+        android:fillColor="#FF2B170C"
+        android:pathData="M80,74 A6,6 0 1,1 79.9,74 Z" />
+    <!-- Rolling odometer drum -->
+    <path
+        android:fillColor="#FF190A04"
+        android:strokeColor="#FF9AA1AA"
+        android:strokeWidth="1"
+        android:pathData="M56,92 L104,92 L104,104 L56,104 Z" />
+    <path
+        android:fillColor="#FFF3E7CE"
+        android:pathData="M95,94 L102,94 L102,102 L95,102 Z" />
+    <!-- Floating bottom pills (Fuel teal & Service red) -->
+    <path
+        android:fillColor="#FF5AB8B0"
+        android:strokeColor="#FFE5E9EE"
+        android:strokeWidth="1.5"
+        android:pathData="M34,132 L66,132 A9,9 0 0,1 66,150 L34,150 A9,9 0 0,1 34,132 Z" />
+    <path
+        android:fillColor="#FFC8432E"
+        android:strokeColor="#FFE5E9EE"
+        android:strokeWidth="1.5"
+        android:pathData="M94,132 L126,132 A9,9 0 0,1 126,150 L94,150 A9,9 0 0,1 94,132 Z" />
+</vector>
