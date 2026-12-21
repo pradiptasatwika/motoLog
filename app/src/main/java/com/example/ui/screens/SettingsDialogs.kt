@@ -561,10 +561,17 @@ fun AppChangelogDialog(onDismiss: () -> Unit) {
           modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Text("What's New (v1.3):", style = MaterialTheme.typography.titleSmall, color = palette.primary)
-          Text("• Widget baru \"MotoLog • Dial Retro\" berbentuk lingkaran speedometer klasik (bezel krom, cincin kayu walnut, dial krem & drum odometer mekanis)", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Panel mengambang cepat semi-transparan 80% saat menekan + BBM / + Servis di kedua widget tanpa membuka aplikasi penuh", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
-          Text("• Panel mengambang otomatis mengikuti tema aktif aplikasi (termasuk Klasik Retro) dan langsung menyinkronkan kedua widget", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("What's New (v1.4):", style = MaterialTheme.typography.titleSmall, color = palette.primary)
+          Text("• Widget \"MotoLog • Dial Retro\": nama kendaraan melingkar penuh di cincin kayu walnut atas & pelat nomor melingkar tegak di bagian bawah", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Drum odometer mekanis 6 digit diperbesar agar terbaca jelas dari layar utama", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Tombol cepat + BBM dan + Servis diperbesar di kedua widget agar lebih nyaman disentuh", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+          Text("• Header nama kendaraan di widget \"MotoLog Status\" kini mendukung hingga 2 baris agar tidak terpotong", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+
+          Spacer(modifier = Modifier.height(8.dp))
+          Text("Riwayat v1.3:", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)
+          Text("• Widget baru \"MotoLog • Dial Retro\" berbentuk lingkaran speedometer klasik (bezel krom, cincin kayu walnut, dial krem & drum odometer mekanis)", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Panel mengambang cepat semi-transparan 80% saat menekan + BBM / + Servis di kedua widget tanpa membuka aplikasi penuh", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+          Text("• Panel mengambang otomatis mengikuti tema aktif aplikasi (termasuk Klasik Retro) dan langsung menyinkronkan kedua widget", style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
 
           Spacer(modifier = Modifier.height(8.dp))
           Text("Riwayat v1.2:", style = MaterialTheme.typography.labelLarge, color = palette.textMuted)

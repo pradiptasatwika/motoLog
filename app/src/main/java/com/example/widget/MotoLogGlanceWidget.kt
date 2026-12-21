@@ -172,13 +172,13 @@ private fun AsymmetricFloatingLayout(
   Box(
     modifier =
       GlanceModifier.fillMaxSize()
-        .padding(start = cardStartPadding, top = 4.dp, end = 4.dp, bottom = 22.dp),
+        .padding(start = cardStartPadding, top = 4.dp, end = 4.dp, bottom = 28.dp),
   ) {
     Column(
       modifier =
         GlanceModifier.fillMaxSize()
           .background(ImageProvider(R.drawable.widget_card_surface))
-          .padding(start = contentStartPadding, top = 12.dp, end = 12.dp, bottom = 26.dp),
+          .padding(start = contentStartPadding, top = 12.dp, end = 12.dp, bottom = 28.dp),
       verticalAlignment = Alignment.Top,
     ) {
       // Header Row: Left title (clickable -> Dashboard) + Sibling Swap Button (non-nested!)
@@ -199,7 +199,7 @@ private fun AsymmetricFloatingLayout(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
               ),
-            maxLines = 1,
+            maxLines = 2,
           )
           Text(
             text =
@@ -347,7 +347,7 @@ private fun AsymmetricFloatingLayout(
 
   // Layer 2: Left Overlapping 3/4 Vehicle Illustration
   Box(
-    modifier = GlanceModifier.fillMaxHeight().padding(start = 0.dp, bottom = 22.dp),
+    modifier = GlanceModifier.fillMaxHeight().padding(start = 0.dp, bottom = 28.dp),
     contentAlignment = Alignment.CenterStart,
   ) {
     Image(
@@ -360,9 +360,9 @@ private fun AsymmetricFloatingLayout(
     )
   }
 
-  // Layer 3: Protruding Bottom Floating Action Pills (>= 48dp touch height)
+  // Layer 3: Enlarged Protruding Bottom Floating Action Pills
   Box(
-    modifier = GlanceModifier.fillMaxSize().padding(start = cardStartPadding + 16.dp, end = 12.dp),
+    modifier = GlanceModifier.fillMaxSize().padding(start = cardStartPadding + 10.dp, end = 10.dp),
     contentAlignment = Alignment.BottomEnd,
   ) {
     Row(
@@ -377,7 +377,7 @@ private fun AsymmetricFloatingLayout(
         onClick = actionStartActivity(addFuelIntent),
         compact = isCompactWidth,
       )
-      Spacer(modifier = GlanceModifier.width(if (isCompactWidth) 6.dp else 10.dp))
+      Spacer(modifier = GlanceModifier.width(if (isCompactWidth) 8.dp else 12.dp))
       FloatingActionPill(
         label = "+ Servis",
         iconRes = R.drawable.ic_widget_service,
@@ -430,13 +430,13 @@ private fun CompactVerticalLayout(
     Box(
       modifier =
         GlanceModifier.fillMaxSize()
-          .padding(start = 12.dp, top = 14.dp, end = 4.dp, bottom = 22.dp),
+          .padding(start = 12.dp, top = 14.dp, end = 4.dp, bottom = 26.dp),
     ) {
       Column(
         modifier =
           GlanceModifier.fillMaxSize()
             .background(ImageProvider(R.drawable.widget_card_surface))
-            .padding(start = 12.dp, top = 10.dp, end = 10.dp, bottom = 24.dp),
+            .padding(start = 12.dp, top = 10.dp, end = 10.dp, bottom = 26.dp),
         verticalAlignment = Alignment.Top,
       ) {
         // Header Row (shifted right to clear the top-left overlapping vehicle illustration)
@@ -457,7 +457,7 @@ private fun CompactVerticalLayout(
                   fontSize = if (isVeryNarrow) 12.sp else 13.sp,
                   fontWeight = FontWeight.Bold,
                 ),
-              maxLines = 1,
+              maxLines = 2,
             )
             Text(
               text = state.plateNumber,
@@ -483,7 +483,7 @@ private fun CompactVerticalLayout(
               .clickable(actionStartActivity(dashboardIntent)),
           verticalAlignment = Alignment.Top,
         ) {
-          Spacer(modifier = GlanceModifier.height(8.dp))
+          Spacer(modifier = GlanceModifier.height(6.dp))
 
           Text(
             text = state.kpiTitle,
@@ -705,7 +705,7 @@ private fun CompactBarLayout(
           Spacer(modifier = GlanceModifier.width(6.dp))
           Box(
             modifier =
-              GlanceModifier.size(38.dp)
+              GlanceModifier.size(44.dp)
                 .background(ImageProvider(R.drawable.widget_pill_fuel))
                 .clickable(actionStartActivity(addFuelIntent)),
             contentAlignment = Alignment.Center,
@@ -714,13 +714,13 @@ private fun CompactBarLayout(
               provider = ImageProvider(R.drawable.ic_widget_fuel),
               contentDescription = "+ BBM",
               colorFilter = ColorFilter.tint(ColorProvider(R.color.widget_pill_fuel_fg)),
-              modifier = GlanceModifier.size(16.dp),
+              modifier = GlanceModifier.size(19.dp),
             )
           }
-          Spacer(modifier = GlanceModifier.width(5.dp))
+          Spacer(modifier = GlanceModifier.width(6.dp))
           Box(
             modifier =
-              GlanceModifier.size(38.dp)
+              GlanceModifier.size(44.dp)
                 .background(ImageProvider(R.drawable.widget_pill_service))
                 .clickable(actionStartActivity(addServiceIntent)),
             contentAlignment = Alignment.Center,
@@ -729,7 +729,7 @@ private fun CompactBarLayout(
               provider = ImageProvider(R.drawable.ic_widget_service),
               contentDescription = "+ Servis",
               colorFilter = ColorFilter.tint(ColorProvider(R.color.widget_pill_service_fg)),
-              modifier = GlanceModifier.size(16.dp),
+              modifier = GlanceModifier.size(19.dp),
             )
           }
         }
@@ -804,10 +804,10 @@ private fun FloatingActionPill(
   Row(
     modifier =
       modifier
-        .height(48.dp)
+        .height(if (compact) 50.dp else 54.dp)
         .background(ImageProvider(backgroundRes))
         .clickable(onClick)
-        .padding(horizontal = if (compact) 8.dp else 14.dp, vertical = 4.dp),
+        .padding(horizontal = if (compact) 10.dp else 18.dp, vertical = 5.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -815,15 +815,15 @@ private fun FloatingActionPill(
       provider = ImageProvider(iconRes),
       contentDescription = label,
       colorFilter = ColorFilter.tint(ColorProvider(contentColorRes)),
-      modifier = GlanceModifier.size(if (compact) 14.dp else 16.dp),
+      modifier = GlanceModifier.size(if (compact) 17.dp else 19.dp),
     )
-    Spacer(modifier = GlanceModifier.width(4.dp))
+    Spacer(modifier = GlanceModifier.width(5.dp))
     Text(
       text = label,
       style =
         TextStyle(
           color = ColorProvider(contentColorRes),
-          fontSize = if (compact) 11.sp else 12.sp,
+          fontSize = if (compact) 12.sp else 14.sp,
           fontWeight = FontWeight.Bold,
         ),
       maxLines = 1,

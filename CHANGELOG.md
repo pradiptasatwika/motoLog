@@ -2,6 +2,14 @@
 
 Semua perubahan penting pada aplikasi **MotoLog** dicatat di dokumen ini.
 
+## [1.4] - 2026-12-20
+
+### Perbaikan & Peningkatan
+- **Teks Melingkar pada Widget "MotoLog • Dial Retro"**: Cincin kayu walnut diperlebar sehingga nama kendaraan tampil melingkar penuh warna gading di bagian atas dan pelat nomor melingkar tegak (kiri ke kanan) di bagian bawah tanpa terpotong elipsis.
+- **Drum Odometer Lebih Besar**: Jendela dan digit odometer mekanis 6 digit pada dial retro diperbesar drastis agar terbaca jelas sekilas dari Home Screen.
+- **Nama Kendaraan Utuh di Widget "MotoLog Status"**: Header nama kendaraan kini mendukung hingga 2 baris pada ukuran sempit agar tidak lagi terpotong.
+- **Tombol Cepat Lebih Besar di Kedua Widget**: Ukuran tombol `+ BBM` dan `+ Servis` (tinggi, padding, ikon, dan teks) diperbesar pada kedua widget agar lebih nyaman ditekan.
+
 ## [1.3] - 2026-12-20
 
 ### What's New

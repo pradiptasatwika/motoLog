@@ -166,10 +166,11 @@ private fun RoundVintageDialLayout(
   onAddService: androidx.glance.action.Action,
 ) {
   val context = LocalContext.current
-  val bottomReserve = if (isSmall) 10.dp else 18.dp
-  val pillHeight = if (isSmall) 32.dp else 40.dp
-  val pillHorizontalPad = if (isSmall) 10.dp else 14.dp
-  val fontSp = if (isSmall) 10.sp else 12.sp
+  val bottomReserve = if (isSmall) 22.dp else 30.dp
+  val pillHeight = if (isSmall) 40.dp else 48.dp
+  val pillHorizontalPad = if (isSmall) 14.dp else 18.dp
+  val iconSize = if (isSmall) 17.dp else 19.dp
+  val fontSp = if (isSmall) 11.sp else 13.sp
 
   Box(
     modifier = GlanceModifier.fillMaxSize().background(Color.Transparent),
@@ -199,7 +200,7 @@ private fun RoundVintageDialLayout(
       ) {
         Box(
           modifier =
-            GlanceModifier.size(if (isSmall) 32.dp else 38.dp)
+            GlanceModifier.size(if (isSmall) 34.dp else 40.dp)
               .background(ImageProvider(R.drawable.widget_vintage_switch_knob))
               .clickable(actionRunCallback<SwitchVintageDialVehicleActionCallback>()),
           contentAlignment = Alignment.Center,
@@ -214,9 +215,9 @@ private fun RoundVintageDialLayout(
       }
     }
 
-    // Layer 3: Floating Bottom Action Satellites (Teal BBM & Red Srv)
+    // Layer 3: Enlarged Floating Bottom Action Satellites (Teal BBM & Red Srv)
     Box(
-      modifier = GlanceModifier.fillMaxSize().padding(bottom = 2.dp),
+      modifier = GlanceModifier.fillMaxSize().padding(bottom = 0.dp),
       contentAlignment = Alignment.BottomCenter,
     ) {
       Row(
@@ -237,10 +238,10 @@ private fun RoundVintageDialLayout(
             provider = ImageProvider(R.drawable.ic_widget_fuel),
             contentDescription = context.getString(R.string.cd_add_fuel),
             colorFilter = ColorFilter.tint(ColorProvider(VintageTealInk)),
-            modifier = GlanceModifier.size(if (isSmall) 14.dp else 16.dp),
+            modifier = GlanceModifier.size(iconSize),
           )
           if (!isSmall) {
-            Spacer(modifier = GlanceModifier.width(4.dp))
+            Spacer(modifier = GlanceModifier.width(5.dp))
             Text(
               text = "BBM",
               style =
@@ -254,7 +255,7 @@ private fun RoundVintageDialLayout(
           }
         }
 
-        Spacer(modifier = GlanceModifier.width(if (isSmall) 12.dp else 18.dp))
+        Spacer(modifier = GlanceModifier.width(if (isSmall) 14.dp else 18.dp))
 
         // + Srv Pill
         Row(
@@ -270,10 +271,10 @@ private fun RoundVintageDialLayout(
             provider = ImageProvider(R.drawable.ic_widget_service),
             contentDescription = context.getString(R.string.cd_add_service),
             colorFilter = ColorFilter.tint(ColorProvider(VintageIvory)),
-            modifier = GlanceModifier.size(if (isSmall) 14.dp else 16.dp),
+            modifier = GlanceModifier.size(iconSize),
           )
           if (!isSmall) {
-            Spacer(modifier = GlanceModifier.width(4.dp))
+            Spacer(modifier = GlanceModifier.width(5.dp))
             Text(
               text = "Srv",
               style =
@@ -347,7 +348,7 @@ private fun WideVintageDialLayout(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
               ),
-            maxLines = 1,
+            maxLines = 2,
           )
           Text(
             text = "${state.kpiTitle}: ${state.kpiValueText}",
@@ -374,7 +375,7 @@ private fun WideVintageDialLayout(
           Spacer(modifier = GlanceModifier.width(6.dp))
           Box(
             modifier =
-              GlanceModifier.size(34.dp)
+              GlanceModifier.size(36.dp)
                 .background(ImageProvider(R.drawable.widget_vintage_switch_knob))
                 .clickable(actionRunCallback<SwitchVintageDialVehicleActionCallback>()),
             contentAlignment = Alignment.Center,
@@ -389,7 +390,7 @@ private fun WideVintageDialLayout(
         }
       }
 
-      Spacer(modifier = GlanceModifier.height(6.dp))
+      Spacer(modifier = GlanceModifier.height(8.dp))
 
       Row(
         modifier = GlanceModifier.fillMaxWidth(),
@@ -398,10 +399,10 @@ private fun WideVintageDialLayout(
         Row(
           modifier =
             GlanceModifier.defaultWeight()
-              .height(38.dp)
+              .height(46.dp)
               .background(ImageProvider(R.drawable.widget_vintage_pill_fuel))
               .clickable(onAddFuel)
-              .padding(horizontal = 8.dp),
+              .padding(horizontal = 10.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -409,15 +410,15 @@ private fun WideVintageDialLayout(
             provider = ImageProvider(R.drawable.ic_widget_fuel),
             contentDescription = context.getString(R.string.cd_add_fuel),
             colorFilter = ColorFilter.tint(ColorProvider(VintageTealInk)),
-            modifier = GlanceModifier.size(15.dp),
+            modifier = GlanceModifier.size(18.dp),
           )
-          Spacer(modifier = GlanceModifier.width(4.dp))
+          Spacer(modifier = GlanceModifier.width(5.dp))
           Text(
             text = "+ BBM",
             style =
               TextStyle(
                 color = ColorProvider(VintageTealInk),
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
               ),
             maxLines = 1,
@@ -427,10 +428,10 @@ private fun WideVintageDialLayout(
         Row(
           modifier =
             GlanceModifier.defaultWeight()
-              .height(38.dp)
+              .height(46.dp)
               .background(ImageProvider(R.drawable.widget_vintage_pill_service))
               .clickable(onAddService)
-              .padding(horizontal = 8.dp),
+              .padding(horizontal = 10.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -438,15 +439,15 @@ private fun WideVintageDialLayout(
             provider = ImageProvider(R.drawable.ic_widget_service),
             contentDescription = context.getString(R.string.cd_add_service),
             colorFilter = ColorFilter.tint(ColorProvider(VintageIvory)),
-            modifier = GlanceModifier.size(15.dp),
+            modifier = GlanceModifier.size(18.dp),
           )
-          Spacer(modifier = GlanceModifier.width(4.dp))
+          Spacer(modifier = GlanceModifier.width(5.dp))
           Text(
             text = "+ Servis",
             style =
               TextStyle(
                 color = ColorProvider(VintageIvory),
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
               ),
             maxLines = 1,
